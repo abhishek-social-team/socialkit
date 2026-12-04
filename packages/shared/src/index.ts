@@ -14,9 +14,12 @@ export {
   domainFromUrl,
   formatDate,
   formatTags,
+  normalizeTag,
   normalizeUrl,
   parseTags,
   safeUrl,
 } from './utils.ts'
+export { suggestTags, suggestType } from './suggest.ts'
+export type { PageDetails } from './suggest.ts'
 export { referencesToCsv, referencesToJson } from './export.ts'
 export { createSampleData } from './sample-data.ts'

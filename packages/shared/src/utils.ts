@@ -28,12 +28,21 @@ export function domainFromUrl(url: string): string {
   return safe ? new URL(safe).hostname.replace(/^www\./, '') : ''
 }
 
-// "#Reels, how-to , reels" -> ["reels", "how-to"]
+// "#Cloud Computing" -> "cloud-computing". Keeps letters (any language), numbers, - and _.
+export function normalizeTag(raw: string): string {
+  return raw
+    .trim()
+    .replace(/^#+/, '')
+    .toLowerCase()
+    .replace(/\s+/g, '-')
+    .replace(/[^\p{L}\p{N}_-]/gu, '')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+}
+
+// "#Reels, how to , reels" -> ["reels", "how-to"]
 export function parseTags(input: string): string[] {
-  const tags = input
-    .split(',')
-    .map((tag) => tag.trim().replace(/^#+/, '').toLowerCase())
-    .filter(Boolean)
+  const tags = input.split(',').map(normalizeTag).filter(Boolean)
   return [...new Set(tags)]
 }
 

@@ -45,3 +45,4 @@ Library → click a row → the reference detail opens on the right, next to a c
    | Research and insights | Article / blog, Industry report, Stat or data point, Case study, News, Event or webinar |
    | Platforms and tools | Platform update, Tool or resource |
    | Other | Other |
+7. **The popup reads the current page and suggests tags (2026-12-04).** On click, the popup fills the title, link, highlighted text and author from the page. Tag suggestions come from the page's own keywords/topic tags and any #hashtags in the highlighted text. They are rule-based, with no AI and no network calls. They appear as chips the user taps to add or remove; nothing is added automatically. A type is pre-selected only when the page clearly says what it is (article → Article / blog, YouTube/Vimeo → Video). Everything stays editable before saving.

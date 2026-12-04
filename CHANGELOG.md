@@ -31,3 +31,10 @@
 - Popup preview limits: shows a made-up sample page (real page capture is Phase 3), saves are not stored yet (Phase 4), screenshot checkbox disabled (coming soon). The popup remembers the last client you saved to.
 - Moved the grouped type dropdown (`TypeOptions`) into `@socialkit/ui` so both apps share it; removed the old placeholder component.
 - Verified the built extension loads no remote code or fonts (Inter is bundled).
+
+## 2026-12-04: Phase 3, Chrome functionality (started)
+- The popup now reads the page you are on when you click the icon: title, link, highlighted text, author, and the page's own keywords/topic tags.
+- Suggested tags shown as tap-to-add chips (from page keywords and #hashtags in highlighted text; generic words and the site's own name are filtered out; max 8). Suggested type for articles and videos. Everything stays editable before saving.
+- Clear messages when a page can't be read (Chrome pages, Web Store) or only partly read.
+- Extension permissions added: `activeTab` and `scripting` (both pre-approved in the project brief). The page is only read after the user clicks the icon.
+- Tags with spaces are now saved with hyphens (for example "cloud computing" → #cloud-computing).
