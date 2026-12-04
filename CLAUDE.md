@@ -20,7 +20,7 @@ MVP features (only these):
 - B. Clients: create, edit, delete, list, open a client's library. Fields: name, industry, website, optional description, created date.
 - C. Research capture (user-initiated only): page title, URL, domain, selected text, capture date, optional author, optional screenshot. User reviews and edits before saving. No automatic crawling or private data.
 - D. Manual entry: title, URL, type, client, notes, tags.
-- E. Types: Competitor post, Article, Creative, Industry research, Campaign, Video, Other. Custom tags.
+- E. Types (expanded 2026-12-04, 20 types in 5 groups; source of truth: packages/shared/src/constants.ts): Social media (Competitor post, Client's own post, Influencer / creator post, Thought-leadership post, Paid ad, Trend or meme, Comments and conversations); Creative (Creative / design reference, Video, Caption or copy idea, Campaign); Research and insights (Article / blog, Industry report, Stat or data point, Case study, News, Event or webinar); Platforms and tools (Platform update, Tool or resource); Other. Custom tags for finer detail.
 - F. "Why are you saving this?" optional observation field on every reference (key differentiator).
 - G. Library: view, search, filter by client/type/tag, sort by date, open source, edit, delete.
 - H. Export: CSV or JSON at minimum.

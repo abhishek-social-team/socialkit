@@ -1,6 +1,12 @@
 // Shared types, constants and helpers used by both the extension and the dashboard.
 
-export { PRODUCT_NAME, REFERENCE_TYPES } from './constants.ts'
+export {
+  DEFAULT_REFERENCE_TYPE,
+  PRODUCT_NAME,
+  REFERENCE_TYPE_GROUPS,
+  REFERENCE_TYPES,
+  isReferenceType,
+} from './constants.ts'
 export type { ReferenceType } from './constants.ts'
 export type { Client, ClientInput, Reference, ReferenceInput, ResearchData } from './types.ts'
 export {

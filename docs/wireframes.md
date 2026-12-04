@@ -36,3 +36,12 @@ Library → click a row → the reference detail opens on the right, next to a c
 3. **Accounts are created on the dashboard only.** The extension popup only signs in and links to the dashboard for sign-up.
 4. **Detail opens beside the list** (not a separate page), so the user keeps their place.
 5. **The popup does not ask for an author.** Author is optional and can be added later in the dashboard. This keeps the popup within 600px.
+6. **Expanded reference types (2026-12-04).** 20 types in 5 groups, shown with group headings in every type dropdown. The default for a new reference is "Competitor post". Use tags for finer detail (format, topic).
+
+   | Group | Types |
+   |-------|-------|
+   | Social media | Competitor post, Client's own post, Influencer / creator post, Thought-leadership post, Paid ad, Trend or meme, Comments and conversations |
+   | Creative | Creative / design reference, Video, Caption or copy idea, Campaign |
+   | Research and insights | Article / blog, Industry report, Stat or data point, Case study, News, Event or webinar |
+   | Platforms and tools | Platform update, Tool or resource |
+   | Other | Other |

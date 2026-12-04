@@ -26,3 +26,4 @@
 - Decision: deleting a client also deletes its references (a reference must always have a client). The confirmation dialog shows how many will be deleted.
 - Sample data is kept in the browser's localStorage until Supabase is connected (Phase 4).
 - Replaced the made-up sample clients with the agency's 10 real clients (Amazon Ads, Capgemini India, Ankit Jindal, GDAI, Kirloskar Electric, Ester Industries, Experian India, Crown Information Management, Mastek, Nasscom). Their libraries start empty; no made-up references. Storage key bumped to v2 so browsers pick up the new list.
+- Expanded reference types from 7 to 20, in 5 groups (Social media, Creative, Research and insights, Platforms and tools, Other). Type dropdowns show group headings. New references default to "Competitor post". See docs/wireframes.md.

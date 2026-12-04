@@ -1,8 +1,9 @@
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
-import { REFERENCE_TYPES, domainFromUrl, formatDate, formatTags } from '@socialkit/shared'
+import { domainFromUrl, formatDate, formatTags } from '@socialkit/shared'
 import { Button, EmptyState, TypeBadge, buttonClass } from '@socialkit/ui'
 import { useData } from '../data/DataContext.ts'
 import { ReferenceDetail } from '../components/ReferenceDetail.tsx'
+import { TypeOptions } from '../components/TypeOptions.tsx'
 import { Welcome } from '../components/Welcome.tsx'
 
 // The library: all references, or one client's references (/client/:clientId).
@@ -105,11 +106,7 @@ export function LibraryPage() {
           )}
           <select aria-label="Filter by type" className="sk-input toolbar__select" value={typeFilter} onChange={(e) => update('type', e.target.value)}>
             <option value="">All types</option>
-            {REFERENCE_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {t}
-              </option>
-            ))}
+            <TypeOptions />
           </select>
           <select aria-label="Filter by tag" className="sk-input toolbar__select" value={tagFilter} onChange={(e) => update('tag', e.target.value)}>
             <option value="">All tags</option>

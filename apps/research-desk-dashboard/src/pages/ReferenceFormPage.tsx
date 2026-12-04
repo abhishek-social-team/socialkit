@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
-import { REFERENCE_TYPES, formatTags, normalizeUrl, parseTags, safeUrl } from '@socialkit/shared'
-import type { ReferenceInput, ReferenceType } from '@socialkit/shared'
+import { DEFAULT_REFERENCE_TYPE, formatTags, isReferenceType, normalizeUrl, parseTags, safeUrl } from '@socialkit/shared'
+import type { ReferenceInput } from '@socialkit/shared'
 import { Button, EmptyState, Field, buttonClass } from '@socialkit/ui'
+import { TypeOptions } from '../components/TypeOptions.tsx'
 import { useData } from '../data/DataContext.ts'
 
 type FormState = {
@@ -18,10 +19,6 @@ type FormState = {
 }
 type FormErrors = Partial<Record<'title' | 'url' | 'clientId', string>>
 
-function isReferenceType(value: string): value is ReferenceType {
-  return (REFERENCE_TYPES as readonly string[]).includes(value)
-}
-
 // Used for both "New reference" (/new) and "Edit" (/references/:refId/edit).
 export function ReferenceFormPage() {
   const { refId } = useParams()
@@ -34,7 +31,7 @@ export function ReferenceFormPage() {
     title: existing?.title ?? '',
     url: existing?.url ?? '',
     clientId: existing?.clientId ?? params.get('client') ?? (clients.length === 1 ? clients[0].id : ''),
-    type: existing?.type ?? 'Article',
+    type: existing?.type ?? DEFAULT_REFERENCE_TYPE,
     tags: existing ? existing.tags.join(', ') : '',
     why: existing?.why ?? '',
     selectedText: existing?.selectedText ?? '',
@@ -128,11 +125,7 @@ export function ReferenceFormPage() {
             </Field>
             <Field label="Type" htmlFor="ref-type">
               <select id="ref-type" className="sk-input" value={form.type} onChange={set('type')}>
-                {REFERENCE_TYPES.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
-                ))}
+                <TypeOptions />
               </select>
             </Field>
           </div>
