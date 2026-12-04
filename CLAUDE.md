@@ -70,4 +70,7 @@ After each milestone: tell the user what should happen, what they should see, ho
 - Empty planned folders (apps/, packages/, supabase/, docs/) are created and committed with .gitkeep files.
 - Git identity (global): name `dumpxd`, email `282175589+abhishek-social-team@users.noreply.github.com` (GitHub no-reply, so the real email stays private). GitHub username: `abhishek-social-team`.
 - Windows quirks already solved: PowerShell execution policy set to RemoteSigned for CurrentUser; Git needed PATH fix.
-- NEXT: (1) user confirms the dashboard opens in their browser and the extension loads in Chrome (Load unpacked from dist); then Phase 1 is complete; (2) Phase 2: present wireframes and navigation for approval before building screens.
+- Phase 1: dashboard confirmed running by the user. Extension "Load unpacked" in Chrome NOT yet confirmed by the user.
+- Phase 2 started: wireframes (10 screens + shared sidebar) published as a private canvas: https://claude.ai/artifact/6ucw17fiZF99JyqHCKm6aC . Source files live in `.wireframes/` (excluded via .git/info/exclude, not committed).
+- Wireframes APPROVED 2026-12-04. Screens, navigation and decisions recorded in docs/wireframes.md. Key decisions: one note field ("Why are you saving this?" = notes); client is required on every reference (no "unassigned"); accounts are created on the dashboard only (popup = sign in only).
+- NEXT: build the approved screens in the dashboard and popup with sample data (no Supabase yet).

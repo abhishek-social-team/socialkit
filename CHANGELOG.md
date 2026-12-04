@@ -14,3 +14,9 @@
 - Added shared packages: `@socialkit/shared` (product name, reference types) and `@socialkit/ui` (placeholder component).
 - Extension has a Manifest V3 `manifest.json` with a toolbar popup and no permissions yet (added in Phase 3 when needed).
 - Verified: typecheck, lint and build pass for all workspaces; dashboard dev server serves on http://localhost:5173.
+
+## 2026-12-04: Phase 2, interface
+- Wireframes for 10 screens (dashboard and extension popup) and navigation approved. See docs/wireframes.md.
+- Decision: one note field ("Why are you saving this?") instead of separate notes and observation fields.
+- Decision: every reference must belong to a client.
+- Decision: accounts are created on the dashboard; the extension popup only signs in.
