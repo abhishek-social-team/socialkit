@@ -3,7 +3,11 @@
   "name": "Social Research Desk",
   "version": "0.0.1",
   "description": "Save useful research to a client, add your observation and find it again later.",
-  "permissions": ["activeTab", "scripting"],
+  "permissions": ["activeTab", "scripting", "storage", "contextMenus"],
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
   "action": {
     "default_title": "Save to Research Desk",
     "default_popup": "index.html"

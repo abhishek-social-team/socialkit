@@ -41,4 +41,8 @@
 - Popup has two modes: "This page" (now shows the full, editable URL) and "Paste a post link" for social posts. Platform, account and format are worked out from the link; YouTube and X add title, account and thumbnail from their official public preview services. One-tap post format chips. No new Chrome permissions were needed (those services allow extensions to ask them directly).
 - The extension never reads LinkedIn, X, Instagram or other social pages, and never uses the logged-in session. On a social post it switches to post mode with the link filled in.
 - New reference fields: platform, account, post format. Shown in the dashboard (rows, detail, edit form, platform filter) and in the CSV export.
+- Right-click menu: "Save selection to Research Desk" (highlighted text) and "Save link to Research Desk" (any link; social post links open post mode). Opens the popup pre-filled, or a small window if Chrome cannot open the popup.
+- Screenshots: "Attach a screenshot of the visible page" now captures a JPEG preview (max 5 MB). Chrome docs confirm captureVisibleTab works with activeTab, so no broad permission is needed. Not stored yet (Phase 6).
+- Popup settings (signed in, last client) moved to chrome.storage.local; right-click details passed via chrome.storage.session.
+- Extension permissions now: activeTab, scripting, storage, contextMenus (all pre-approved in the brief). Added a background service worker for the right-click menu.
 - Fixed garbled characters (for example "Â·") in two dashboard files, caused by a Windows PowerShell text-encoding problem in an earlier change.

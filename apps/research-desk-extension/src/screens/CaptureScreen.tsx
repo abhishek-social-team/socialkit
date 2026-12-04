@@ -13,10 +13,13 @@ import {
 } from '@socialkit/shared'
 import type { PostFormat, ReferenceInput, SocialLink } from '@socialkit/shared'
 import { Button, Field } from '@socialkit/ui'
-import { captureCurrentPage } from '../capture/capturePage.ts'
+import { startCapture } from '../capture/capturePage.ts'
 import type { CapturedPage } from '../capture/capturePage.ts'
 import { fetchPostPreview } from '../capture/postPreview.ts'
+import { captureScreenshot } from '../capture/screenshot.ts'
+import type { ScreenshotResult } from '../capture/screenshot.ts'
 import { CLIENTS } from '../clients.ts'
+import { SETTINGS, getSetting, setSetting } from '../storage.ts'
 import { CommonFields } from './capture/CommonFields.tsx'
 import { PostFields } from './capture/PostFields.tsx'
 import type { PreviewState } from './capture/PostFields.tsx'
@@ -26,13 +29,11 @@ export type SavedSummary = { title: string; clientName: string; reference: Refer
 type Mode = 'page' | 'post'
 type Errors = { title?: string; url?: string; postUrl?: string; clientId?: string }
 
-// Remembers the last client you saved to, so repeat saves are one click.
-const LAST_CLIENT_KEY = 'research-desk:last-client'
-
 const PAGE_NOTES: Record<CapturedPage['status'], string | null> = {
   full: null,
   basic: "Chrome didn't let the extension read this page, so only the title and link were captured.",
   social: null,
+  link: 'Saving the link you right-clicked. Add a title so you can find it later.',
   unsupported:
     "This isn't a normal web page (for example a chrome:// page or the Chrome Web Store), so it can't be saved. Open the page you want to save, or paste a post link.",
   preview: 'Preview outside Chrome: showing a sample page.',
@@ -63,10 +64,8 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
   const previewRequest = useRef(0)
 
   // Shared by both
-  const [clientId, setClientId] = useState(() => {
-    const last = localStorage.getItem(LAST_CLIENT_KEY) ?? ''
-    return CLIENTS.some((c) => c.id === last) ? last : ''
-  })
+  const [clientId, setClientId] = useState('')
+  const [screenshot, setScreenshot] = useState<ScreenshotResult | 'loading' | null>(null)
   const [tags, setTags] = useState('')
   const [why, setWhy] = useState('')
   const [errors, setErrors] = useState<Errors>({})
@@ -102,7 +101,11 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
   // Read the current tab once, when the popup opens.
   useEffect(() => {
     let cancelled = false
-    captureCurrentPage().then((captured) => {
+    // Remembers the last client you saved to, so repeat saves are one click.
+    getSetting(SETTINGS.lastClient).then((last) => {
+      if (!cancelled && last && CLIENTS.some((c) => c.id === last)) setClientId((current) => current || last)
+    })
+    startCapture().then(({ page: captured, postUrl: startPostUrl, postText: startPostText }) => {
       if (cancelled) return
       setPage(captured)
       setTitle(captured.title)
@@ -110,10 +113,13 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
       setSelectedText(captured.selectedText)
       setPageType((current) => suggestType(captured) ?? current)
       setPageSuggestions(suggestTags(captured))
-      if (captured.status === 'social') {
-        // You are on a social post: switch to post mode with its link filled in.
+      if (startPostUrl) {
+        // A social post (the page you are on, or a link you right-clicked):
+        // switch to post mode with the link filled in.
         setMode('post')
-        applyPostUrl(captured.url, captured.title.replace(/^\(\d+\)\s*/, ''))
+        const tabTitle = startPostUrl === captured.url ? captured.title.replace(/^\(\d+\)\s*/, '') : ''
+        applyPostUrl(startPostUrl, tabTitle)
+        if (startPostText) setPostText(startPostText)
       }
     })
     return () => {
@@ -135,6 +141,17 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
   const autoTitle = link ? `${link.platform} post${account.trim() ? ` by ${account.trim()}` : ''}` : 'Saved post'
   const postSuggestions = suggestTags({ ...EMPTY_DETAILS, url: link?.url ?? '', title: postTitle, selectedText: postText })
   const canSave = mode === 'post' ? postUrl.trim() !== '' : pageReadable
+  // A screenshot only makes sense for the page that is open in front of you.
+  const canScreenshot = mode === 'page' && (page.status === 'full' || page.status === 'basic' || page.status === 'preview')
+
+  const toggleScreenshot = async (checked: boolean) => {
+    if (!checked) {
+      setScreenshot(null)
+      return
+    }
+    setScreenshot('loading')
+    setScreenshot(await captureScreenshot(page.windowId))
+  }
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -187,8 +204,8 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
 
     setErrors(next)
     if (!client || !reference || Object.keys(next).length > 0) return
-    localStorage.setItem(LAST_CLIENT_KEY, client.id)
-    // Phase 4: save `reference` to Supabase here.
+    void setSetting(SETTINGS.lastClient, client.id)
+    // Phase 4: save `reference` to Supabase here. Phase 6: upload the screenshot.
     onSaved({ title: reference.title, clientName: client.name, reference: { ...reference, clientId: client.id } })
   }
 
@@ -270,10 +287,26 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
           />
         ) : null}
 
-        {mode === 'page' && pageReadable ? (
-          <label className="popup__check">
-            <input type="checkbox" disabled /> Attach a screenshot of the visible page <span className="popup__soon">(coming soon)</span>
-          </label>
+        {canScreenshot ? (
+          <div className="popup__shot">
+            <label className="popup__check">
+              <input type="checkbox" checked={screenshot !== null} onChange={(e) => void toggleScreenshot(e.target.checked)} /> Attach a screenshot of the visible page
+            </label>
+            {screenshot === 'loading' ? <p className="popup__text">Taking screenshot…</p> : null}
+            {screenshot && screenshot !== 'loading' && screenshot.ok ? (
+              <div className="popup__shot-preview">
+                <img src={screenshot.dataUrl} alt="Screenshot of the visible page" />
+                <p className="popup__text">
+                  {Math.max(1, Math.round(screenshot.bytes / 1024))} KB. Preview only: screenshots are stored once file storage is connected (Phase 6).
+                </p>
+              </div>
+            ) : null}
+            {screenshot && screenshot !== 'loading' && !screenshot.ok ? (
+              <p className="popup__notice popup__notice--warn" role="alert">
+                Couldn't take a screenshot: {screenshot.error}
+              </p>
+            ) : null}
+          </div>
         ) : null}
       </div>
 

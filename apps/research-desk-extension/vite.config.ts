@@ -6,6 +6,18 @@ import { defineConfig } from 'vite'
 // Files in public/ (including manifest.json) are copied into dist/ as-is.
 export default defineConfig({
   plugins: [react()],
+  build: {
+    rolldownOptions: {
+      input: {
+        popup: 'index.html',
+        // The background service worker must keep a fixed name (manifest.json points to it).
+        background: 'src/background.ts',
+      },
+      output: {
+        entryFileNames: (chunk) => (chunk.name === 'background' ? 'background.js' : 'assets/[name]-[hash].js'),
+      },
+    },
+  },
   server: {
     // Preview the popup in a normal tab at http://localhost:5174
     // (Chrome extension APIs are not available there).

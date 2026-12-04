@@ -1,26 +1,29 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Logo } from '@socialkit/ui'
 import { DASHBOARD_URL } from './config.ts'
 import { CaptureScreen } from './screens/CaptureScreen.tsx'
 import type { SavedSummary } from './screens/CaptureScreen.tsx'
 import { SavedScreen } from './screens/SavedScreen.tsx'
 import { SignInScreen } from './screens/SignInScreen.tsx'
+import { SETTINGS, getSetting, removeSetting, setSetting } from './storage.ts'
 
-// Preview only: remembers "signed in" in this popup's local storage.
-// Real sign-in (Supabase, session in chrome.storage) arrives in Phase 4.
-const SIGNED_IN_KEY = 'research-desk:preview-signed-in'
-
-type Screen = { name: 'signin' } | { name: 'capture' } | { name: 'saved'; saved: SavedSummary }
+// Preview only: remembers "signed in" in the extension's own storage.
+// Real sign-in (Supabase session) arrives in Phase 4.
+type Screen = { name: 'loading' } | { name: 'signin' } | { name: 'capture' } | { name: 'saved'; saved: SavedSummary }
 
 export default function App() {
-  const [screen, setScreen] = useState<Screen>(() =>
-    localStorage.getItem(SIGNED_IN_KEY) === 'yes' ? { name: 'capture' } : { name: 'signin' },
-  )
+  const [screen, setScreen] = useState<Screen>({ name: 'loading' })
+
+  useEffect(() => {
+    getSetting(SETTINGS.signedIn).then((value) => setScreen(value === 'yes' ? { name: 'capture' } : { name: 'signin' }))
+  }, [])
 
   const signOut = () => {
-    localStorage.removeItem(SIGNED_IN_KEY)
+    void removeSetting(SETTINGS.signedIn)
     setScreen({ name: 'signin' })
   }
+
+  if (screen.name === 'loading') return <div className="popup" aria-busy="true" />
 
   return (
     <div className="popup">
@@ -41,7 +44,7 @@ export default function App() {
       {screen.name === 'signin' ? (
         <SignInScreen
           onSignedIn={() => {
-            localStorage.setItem(SIGNED_IN_KEY, 'yes')
+            void setSetting(SETTINGS.signedIn, 'yes')
             setScreen({ name: 'capture' })
           }}
         />
