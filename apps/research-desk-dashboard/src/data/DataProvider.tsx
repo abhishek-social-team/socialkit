@@ -1,69 +1,141 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
-import { createId, createSampleData } from '@socialkit/shared'
-import type { ResearchData } from '@socialkit/shared'
+import {
+  STARTING_CLIENT_NAMES,
+  TABLES,
+  clientFromRow,
+  clientToRow,
+  friendlyDbError,
+  referenceFromRow,
+  referenceToRow,
+} from '@socialkit/shared'
+import type { Client, ClientRow, Reference, ReferenceRow } from '@socialkit/shared'
+import { useAuth } from '../auth/AuthContext.ts'
+import { supabase } from '../lib/supabase.ts'
 import { DataContext } from './DataContext.ts'
 import type { DataContextValue } from './DataContext.ts'
 
-// Temporary: keeps the sample data in this browser (localStorage) so changes
-// survive a page refresh. Replaced by Supabase in Phase 4.
-// v2: switched to the agency's real client list (old v1 sample data is ignored).
-const STORAGE_KEY = 'research-desk:preview-data:v2'
-
-function loadData(): ResearchData {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (raw) {
-      const parsed = JSON.parse(raw) as ResearchData
-      if (Array.isArray(parsed.clients) && Array.isArray(parsed.references)) {
-        // Items saved before social posts existed have no platform/account/format.
-        const references = parsed.references.map((r) => ({ ...r, platform: r.platform ?? '', account: r.account ?? '', postFormat: r.postFormat ?? '' }))
-        return { clients: parsed.clients, references }
-      }
-    }
-  } catch {
-    // Broken or missing saved data: fall back to fresh sample data.
-  }
-  return createSampleData()
-}
-
+// Loads the signed-in user's clients and references from Supabase and sends
+// every change there. Row Level Security in the database makes sure only the
+// user's own rows are ever returned or changed.
 export function DataProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<ResearchData>(loadData)
+  const { user } = useAuth()
+  const userId = user?.id ?? null
+  const [status, setStatus] = useState<DataContextValue['status']>('loading')
+  const [clients, setClients] = useState<Client[]>([])
+  const [references, setReferences] = useState<Reference[]>([])
+  const [error, setError] = useState<string | null>(null)
 
+  const reload = useCallback(async () => {
+    if (!userId) return
+    const [c, r] = await Promise.all([
+      supabase.from(TABLES.clients).select('*').order('name'),
+      supabase.from(TABLES.references).select('*').order('created_at', { ascending: false }),
+    ])
+    if (c.error || r.error) {
+      setError(friendlyDbError(c.error ?? r.error))
+      setStatus('error')
+      return
+    }
+    setClients((c.data as ClientRow[]).map(clientFromRow))
+    setReferences((r.data as ReferenceRow[]).map(referenceFromRow))
+    setError(null)
+    setStatus('ready')
+  }, [userId])
+
+  // Load once when the dashboard opens. (Signing out removes this whole
+  // component, so the next account always starts fresh.)
   useEffect(() => {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data))
-  }, [data])
+    // Fetching from the database is what this effect is for; state is set after the reply.
+    // eslint-disable-next-line react/set-state-in-effect
+    void reload()
+  }, [reload])
 
-  const value = useMemo<DataContextValue>(
-    () => ({
-      clients: data.clients,
-      references: data.references,
-      addClient: (input) => {
-        const client = { ...input, id: createId(), createdAt: new Date().toISOString() }
-        setData((d) => ({ ...d, clients: [...d.clients, client] }))
+  const value = useMemo<DataContextValue>(() => {
+    const fail = (e: { code?: string; message?: string } | null) => {
+      setError(friendlyDbError(e))
+      return null
+    }
+    return {
+      status,
+      clients,
+      references,
+      error,
+      clearError: () => setError(null),
+      reload,
+
+      addClient: async (input) => {
+        const { data, error: e } = await supabase.from(TABLES.clients).insert(clientToRow(input)).select().single()
+        if (e) return fail(e)
+        const client = clientFromRow(data as ClientRow)
+        setClients((list) => [...list, client])
         return client
       },
-      updateClient: (id, input) =>
-        setData((d) => ({ ...d, clients: d.clients.map((c) => (c.id === id ? { ...c, ...input } : c)) })),
-      deleteClient: (id) =>
-        // A reference must always belong to a client, so its references go too.
-        setData((d) => ({
-          clients: d.clients.filter((c) => c.id !== id),
-          references: d.references.filter((r) => r.clientId !== id),
-        })),
-      addReference: (input) => {
-        const reference = { ...input, id: createId(), createdAt: new Date().toISOString() }
-        setData((d) => ({ ...d, references: [reference, ...d.references] }))
+
+      updateClient: async (id, input) => {
+        const { data, error: e } = await supabase.from(TABLES.clients).update(clientToRow(input)).eq('id', id).select().single()
+        if (e) return fail(e) ?? false
+        const client = clientFromRow(data as ClientRow)
+        setClients((list) => list.map((c) => (c.id === id ? client : c)))
+        return true
+      },
+
+      // The database also deletes the client's references (on delete cascade).
+      deleteClient: async (id) => {
+        const { error: e } = await supabase.from(TABLES.clients).delete().eq('id', id)
+        if (e) return fail(e) ?? false
+        setClients((list) => list.filter((c) => c.id !== id))
+        setReferences((list) => list.filter((r) => r.clientId !== id))
+        return true
+      },
+
+      addReference: async (input) => {
+        const { data, error: e } = await supabase.from(TABLES.references).insert(referenceToRow(input)).select().single()
+        if (e) return fail(e)
+        const reference = referenceFromRow(data as ReferenceRow)
+        setReferences((list) => [reference, ...list])
         return reference
       },
-      updateReference: (id, input) =>
-        setData((d) => ({ ...d, references: d.references.map((r) => (r.id === id ? { ...r, ...input } : r)) })),
-      deleteReference: (id) => setData((d) => ({ ...d, references: d.references.filter((r) => r.id !== id) })),
-      resetSampleData: () => setData(createSampleData()),
-      clearAllData: () => setData({ clients: [], references: [] }),
-    }),
-    [data],
-  )
+
+      updateReference: async (id, input) => {
+        const { data, error: e } = await supabase.from(TABLES.references).update(referenceToRow(input)).eq('id', id).select().single()
+        if (e) return fail(e) ?? false
+        const reference = referenceFromRow(data as ReferenceRow)
+        setReferences((list) => list.map((r) => (r.id === id ? reference : r)))
+        return true
+      },
+
+      deleteReference: async (id) => {
+        const { error: e } = await supabase.from(TABLES.references).delete().eq('id', id)
+        if (e) return fail(e) ?? false
+        setReferences((list) => list.filter((r) => r.id !== id))
+        return true
+      },
+
+      addStartingClients: async () => {
+        const have = new Set(clients.map((c) => c.name.trim().toLowerCase()))
+        const missing = STARTING_CLIENT_NAMES.filter((name) => !have.has(name.toLowerCase()))
+        if (missing.length === 0) return 0
+        const { data, error: e } = await supabase
+          .from(TABLES.clients)
+          .insert(missing.map((name) => ({ name })))
+          .select()
+        if (e) return fail(e)
+        const added = (data as ClientRow[]).map(clientFromRow)
+        setClients((list) => [...list, ...added])
+        return added.length
+      },
+
+      clearAllData: async () => {
+        if (!userId) return false
+        const { error: e } = await supabase.from(TABLES.clients).delete().eq('user_id', userId)
+        if (e) return fail(e) ?? false
+        setClients([])
+        setReferences([])
+        return true
+      },
+    }
+  }, [status, clients, references, error, reload, userId])
 
   return <DataContext value={value}>{children}</DataContext>
 }

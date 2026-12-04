@@ -2,29 +2,34 @@ import { useEffect, useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import {
   DEFAULT_REFERENCE_TYPE,
+  TABLES,
   domainFromUrl,
+  friendlyDbError,
   isReferenceType,
   normalizeUrl,
   parseSocialUrl,
   parseTags,
+  referenceToRow,
   safeUrl,
   suggestTags,
   suggestType,
 } from '@socialkit/shared'
-import type { PostFormat, ReferenceInput, SocialLink } from '@socialkit/shared'
+import type { Client, PostFormat, ReferenceInput, SocialLink } from '@socialkit/shared'
 import { Button, Field } from '@socialkit/ui'
 import { startCapture } from '../capture/capturePage.ts'
 import type { CapturedPage } from '../capture/capturePage.ts'
 import { fetchPostPreview } from '../capture/postPreview.ts'
 import { captureScreenshot } from '../capture/screenshot.ts'
 import type { ScreenshotResult } from '../capture/screenshot.ts'
-import { CLIENTS } from '../clients.ts'
+import { loadClients } from '../clients.ts'
+import { DASHBOARD_URL } from '../config.ts'
+import { supabase } from '../lib/supabase.ts'
 import { SETTINGS, getSetting, setSetting } from '../storage.ts'
 import { CommonFields } from './capture/CommonFields.tsx'
 import { PostFields } from './capture/PostFields.tsx'
 import type { PreviewState } from './capture/PostFields.tsx'
 
-export type SavedSummary = { title: string; clientName: string; reference: ReferenceInput }
+export type SavedSummary = { id: string; title: string; clientName: string; reference: ReferenceInput }
 
 type Mode = 'page' | 'post'
 type Errors = { title?: string; url?: string; postUrl?: string; clientId?: string }
@@ -57,8 +62,9 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
   const [link, setLink] = useState<SocialLink | null>(null)
   // Set when the pasted link is a feed, profile or home page instead of a single post.
   const [notPost, setNotPost] = useState<SocialLink | null>(null)
-  // The social platform open in the tab (to show how to copy a post's link there).
+  // A post link you just copied (offered on non-social pages).
   const [copiedPostUrl, setCopiedPostUrl] = useState<string | null>(null)
+  // The social platform open in the tab (to show how to copy a post's link there).
   const [helpPlatform, setHelpPlatform] = useState<SocialLink['platform'] | null>(null)
   const [preview, setPreview] = useState<PreviewState>({ status: 'idle' })
   const [account, setAccount] = useState('')
@@ -69,7 +75,11 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
   const previewRequest = useRef(0)
 
   // Shared by both
+  const [clients, setClients] = useState<Client[] | null>(null) // null while loading
+  const [clientsError, setClientsError] = useState<string | null>(null)
   const [clientId, setClientId] = useState('')
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
   const [screenshot, setScreenshot] = useState<ScreenshotResult | 'loading' | null>(null)
   const [tags, setTags] = useState('')
   const [why, setWhy] = useState('')
@@ -108,9 +118,12 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
   // Read the current tab once, when the popup opens.
   useEffect(() => {
     let cancelled = false
-    // Remembers the last client you saved to, so repeat saves are one click.
-    getSetting(SETTINGS.lastClient).then((last) => {
-      if (!cancelled && last && CLIENTS.some((c) => c.id === last)) setClientId((current) => current || last)
+    // Your clients from the database, preselecting the last one you saved to.
+    Promise.all([loadClients(), getSetting(SETTINGS.lastClient)]).then(([loaded, last]) => {
+      if (cancelled) return
+      setClients(loaded.clients)
+      setClientsError(loaded.error)
+      if (last && loaded.clients.some((c) => c.id === last)) setClientId((current) => current || last)
     })
     startCapture().then(({ page: captured, postUrl: startPostUrl, postText: startPostText, copiedPostUrl: copied }) => {
       if (cancelled) return
@@ -165,11 +178,11 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
     setScreenshot(await captureScreenshot(page.windowId))
   }
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
-    if (!canSave) return
+    if (!canSave || saving) return
     const next: Errors = {}
-    const client = CLIENTS.find((c) => c.id === clientId)
+    const client = clients?.find((c) => c.id === clientId)
     if (!client) next.clientId = 'Choose a client.'
 
     let reference: Omit<ReferenceInput, 'clientId'> | null = null
@@ -217,9 +230,19 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
     setErrors(next)
     if (!client || !reference || Object.keys(next).length > 0) return
     void setSetting(SETTINGS.lastClient, client.id)
+    const input: ReferenceInput = { ...reference, clientId: client.id }
+
+    // Save to your account. (Phase 6: upload the screenshot too.)
+    setSaving(true)
+    setSaveError(null)
+    const { data, error } = await supabase.from(TABLES.references).insert(referenceToRow(input)).select('id').single()
+    setSaving(false)
+    if (error || !data) {
+      setSaveError(friendlyDbError(error))
+      return
+    }
     if (mode === 'post') void setSetting(SETTINGS.lastSavedPost, reference.url)
-    // Phase 4: save `reference` to Supabase here. Phase 6: upload the screenshot.
-    onSaved({ title: reference.title, clientName: client.name, reference: { ...reference, clientId: client.id } })
+    onSaved({ id: (data as { id: string }).id, title: reference.title, clientName: client.name, reference: input })
   }
 
   const note = PAGE_NOTES[page.status]
@@ -303,8 +326,22 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
           />
         )}
 
+        {canSave && clientsError ? (
+          <p className="popup__notice popup__notice--warn" role="alert">
+            Couldn't load your clients: {clientsError}
+          </p>
+        ) : null}
+        {canSave && clients !== null && clients.length === 0 && !clientsError ? (
+          <p className="popup__notice popup__notice--warn">
+            You have no clients yet.{' '}
+            <a href={`${DASHBOARD_URL}/clients?add=1`} target="_blank" rel="noopener noreferrer">
+              Add one on the dashboard ↗
+            </a>
+          </p>
+        ) : null}
         {canSave ? (
           <CommonFields
+            clients={clients ?? []}
             idPrefix={mode}
             clientId={clientId}
             onClientChange={setClientId}
@@ -344,8 +381,13 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
       </div>
 
       <footer className="popup__footer">
-        <Button type="submit" variant="primary" className="popup__full" disabled={!canSave}>
-          {mode === 'post' ? 'Save post' : 'Save reference'}
+        {saveError ? (
+          <p className="popup__notice popup__notice--warn popup__save-error" role="alert">
+            Not saved: {saveError}
+          </p>
+        ) : null}
+        <Button type="submit" variant="primary" className="popup__full" disabled={!canSave || saving || clients === null}>
+          {saving ? 'Saving…' : mode === 'post' ? 'Save post' : 'Save reference'}
         </Button>
       </footer>
     </form>

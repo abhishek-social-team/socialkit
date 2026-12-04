@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { referencesToCsv, referencesToJson } from '@socialkit/shared'
 import { Button, ConfirmDialog, Field } from '@socialkit/ui'
+import { useAuth } from '../auth/AuthContext.ts'
 import { useData } from '../data/DataContext.ts'
 
 function downloadFile(filename: string, content: string, mimeType: string) {
@@ -19,10 +20,12 @@ function slugify(text: string): string {
 
 export function SettingsPage() {
   const navigate = useNavigate()
-  const { clients, references, resetSampleData, clearAllData } = useData()
+  const { clients, references, addStartingClients, clearAllData } = useData()
+  const { user, signOut } = useAuth()
+  const [message, setMessage] = useState<string | null>(null)
   const [scope, setScope] = useState('')
   const [format, setFormat] = useState<'csv' | 'json'>('csv')
-  const [confirm, setConfirm] = useState<'reset' | 'clear' | null>(null)
+  const [confirm, setConfirm] = useState<'clear' | null>(null)
 
   const scopeClient = clients.find((c) => c.id === scope)
   const toExport = scopeClient ? references.filter((r) => r.clientId === scopeClient.id) : references
@@ -41,12 +44,19 @@ export function SettingsPage() {
       <section className="settings-section" aria-labelledby="account-title">
         <h2 id="account-title">Account</h2>
         <p>
-          <span className="muted">Signed in as </span>you@agency.com
+          <span className="muted">Signed in as </span>
+          {user?.email}
         </p>
         <div className="form-actions">
-          <Button onClick={() => navigate('/login')}>Sign out</Button>
+          <Button
+            onClick={async () => {
+              await signOut()
+              navigate('/login', { replace: true })
+            }}
+          >
+            Sign out
+          </Button>
         </div>
-        <p className="muted small">Real accounts and password changes arrive when sign-in is connected (Phase 4).</p>
       </section>
 
       <section className="settings-section" aria-labelledby="export-title">
@@ -89,35 +99,41 @@ export function SettingsPage() {
         <p className="muted small">The full privacy policy will be published before the public release.</p>
       </section>
 
-      <section className="settings-section" aria-labelledby="preview-title">
-        <h2 id="preview-title">Preview data (temporary)</h2>
+      <section className="settings-section" aria-labelledby="manage-title">
+        <h2 id="manage-title">Manage data</h2>
         <p className="muted">
-          Until accounts are connected, everything is stored in this browser only. Clear it to see the first-visit screens, or reset it to go back
-          to the starting client list.
+          Add back any of the agency's starting clients you've deleted, or delete everything in your account (all clients and references). Other
+          people's accounts are never affected.
         </p>
         <div className="form-actions">
-          <Button onClick={() => setConfirm('reset')}>Reset to starting clients</Button>
+          <Button
+            onClick={async () => {
+              const added = await addStartingClients()
+              if (added !== null) setMessage(added === 0 ? 'You already have all the starting clients.' : `Added ${added} ${added === 1 ? 'client' : 'clients'}.`)
+            }}
+          >
+            Add starting clients
+          </Button>
           <Button variant="danger" onClick={() => setConfirm('clear')}>
-            Clear all data
+            Delete all my data
           </Button>
         </div>
+        {message ? (
+          <p className="form-notice" role="status">
+            {message}
+          </p>
+        ) : null}
       </section>
 
       <ConfirmDialog
         open={confirm !== null}
-        title={confirm === 'clear' ? 'Clear all data?' : 'Reset to starting clients?'}
-        message={
-          confirm === 'clear'
-            ? 'All clients and references in this browser will be removed.'
-            : 'All references in this browser will be removed and the client list will go back to the starting 10 clients.'
-        }
-        confirmLabel={confirm === 'clear' ? 'Clear all' : 'Reset'}
+        title="Delete all your data?"
+        message={`All ${clients.length} clients and ${references.length} references in your account will be permanently deleted. This can't be undone. Tip: download an export first.`}
+        confirmLabel="Delete everything"
         onCancel={() => setConfirm(null)}
-        onConfirm={() => {
-          if (confirm === 'clear') clearAllData()
-          else resetSampleData()
+        onConfirm={async () => {
           setConfirm(null)
-          navigate('/')
+          if (await clearAllData()) navigate('/')
         }}
       />
     </div>

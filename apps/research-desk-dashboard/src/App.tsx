@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router'
+import { RequireAuth } from './auth/RequireAuth.tsx'
 import { Layout } from './components/Layout.tsx'
+import { DataProvider } from './data/DataProvider.tsx'
 import { ClientsPage } from './pages/ClientsPage.tsx'
 import { LibraryPage } from './pages/LibraryPage.tsx'
 import { LoginPage } from './pages/LoginPage.tsx'
@@ -18,7 +20,15 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<LoginPage />} />
-      <Route element={<Layout />}>
+      <Route
+        element={
+          <RequireAuth>
+            <DataProvider>
+              <Layout />
+            </DataProvider>
+          </RequireAuth>
+        }
+      >
         <Route index element={<LibraryPage />} />
         <Route path="client/:clientId" element={<LibraryPage />} />
         <Route path="new" element={<ReferenceFormPage />} />

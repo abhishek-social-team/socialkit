@@ -118,8 +118,9 @@ export function ReferenceDetail({ reference: r, client, closeTo }: ReferenceDeta
         onCancel={() => setConfirming(false)}
         onConfirm={() => {
           setConfirming(false)
-          navigate(closeTo, { replace: true })
-          deleteReference(r.id)
+          void deleteReference(r.id).then((ok) => {
+            if (ok) navigate(closeTo, { replace: true })
+          })
         }}
       />
     </aside>

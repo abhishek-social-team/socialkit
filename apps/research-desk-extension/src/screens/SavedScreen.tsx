@@ -15,7 +15,7 @@ export function SavedScreen({ saved, onSaveAnother }: { saved: SavedSummary; onS
       </h1>
       <p className="popup__text">{saved.title}</p>
       <div className="popup__stack">
-        <a href={DASHBOARD_URL} target="_blank" rel="noopener noreferrer" className={`${buttonClass('primary')} popup__full`}>
+        <a href={`${DASHBOARD_URL}/client/${saved.reference.clientId}?ref=${saved.id}`} target="_blank" rel="noopener noreferrer" className={`${buttonClass('primary')} popup__full`}>
           View in dashboard ↗
         </a>
         <Button className="popup__full" onClick={onSaveAnother}>
@@ -25,7 +25,6 @@ export function SavedScreen({ saved, onSaveAnother }: { saved: SavedSummary; onS
           Close
         </Button>
       </div>
-      <p className="popup__preview-note">Preview: saves reach your dashboard once accounts are connected (Phase 4).</p>
     </div>
   )
 }

@@ -1,20 +1,27 @@
 import { createContext, useContext } from 'react'
 import type { Client, ClientInput, Reference, ReferenceInput } from '@socialkit/shared'
 
-// Everything the screens can read and do with research data.
-// Today this is backed by sample data in the browser; in Phase 4 the same
-// functions will talk to Supabase, so the screens will not need to change much.
+// Everything the screens can read and do with research data, stored in
+// Supabase. Every change is sent to the database first; the screen updates
+// when the database confirms it. If something fails, `error` explains why
+// (shown in a banner) and the function returns null / false.
 export type DataContextValue = {
+  status: 'loading' | 'ready' | 'error'
   clients: Client[]
   references: Reference[]
-  addClient: (input: ClientInput) => Client
-  updateClient: (id: string, input: ClientInput) => void
-  deleteClient: (id: string) => void
-  addReference: (input: ReferenceInput) => Reference
-  updateReference: (id: string, input: ReferenceInput) => void
-  deleteReference: (id: string) => void
-  resetSampleData: () => void
-  clearAllData: () => void
+  error: string | null
+  clearError: () => void
+  reload: () => Promise<void>
+  addClient: (input: ClientInput) => Promise<Client | null>
+  updateClient: (id: string, input: ClientInput) => Promise<boolean>
+  deleteClient: (id: string) => Promise<boolean>
+  addReference: (input: ReferenceInput) => Promise<Reference | null>
+  updateReference: (id: string, input: ReferenceInput) => Promise<boolean>
+  deleteReference: (id: string) => Promise<boolean>
+  // Adds any of the starting clients you don't have yet. Returns how many were added.
+  addStartingClients: () => Promise<number | null>
+  // Deletes all your clients (and so all your references).
+  clearAllData: () => Promise<boolean>
 }
 
 export const DataContext = createContext<DataContextValue | null>(null)

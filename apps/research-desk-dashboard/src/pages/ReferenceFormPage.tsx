@@ -55,6 +55,7 @@ export function ReferenceFormPage() {
     postFormat: existing?.postFormat ?? '',
   }))
   const [errors, setErrors] = useState<FormErrors>({})
+  const [saving, setSaving] = useState(false)
 
   if (refId && !existing) return <Navigate to="/" replace />
   if (clients.length === 0) {
@@ -93,7 +94,7 @@ export function ReferenceFormPage() {
 
   const knownTags =[...new Set(references.flatMap((r) => r.tags))].sort().slice(0, 12)
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     const next: FormErrors = {}
     const typedUrl = normalizeUrl(form.url)
@@ -119,13 +120,15 @@ export function ReferenceFormPage() {
       screenshotUrl: existing?.screenshotUrl ?? null,
       source: existing?.source ?? 'manual',
     }
-    let id: string
+    setSaving(true)
+    let id: string | null
     if (existing) {
-      updateReference(existing.id, input)
-      id = existing.id
+      id = (await updateReference(existing.id, input)) ? existing.id : null
     } else {
-      id = addReference(input).id
+      id = (await addReference(input))?.id ?? null
     }
+    setSaving(false)
+    if (!id) return // the error banner explains what went wrong
     navigate(`/client/${input.clientId}?ref=${id}`)
   }
 
@@ -176,7 +179,7 @@ export function ReferenceFormPage() {
             </Field>
           </div>
           <div className="form-actions">
-            <Button type="submit" variant="primary">
+            <Button type="submit" variant="primary" disabled={saving}>
               {existing ? 'Save changes' : 'Save reference'}
             </Button>
             <Button onClick={() => navigate(-1)}>Cancel</Button>

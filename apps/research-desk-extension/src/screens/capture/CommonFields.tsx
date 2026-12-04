@@ -1,8 +1,9 @@
 import { parseTags } from '@socialkit/shared'
+import type { Client } from '@socialkit/shared'
 import { Field, TypeOptions } from '@socialkit/ui'
-import { CLIENTS } from '../../clients.ts'
 
 type CommonFieldsProps = {
+  clients: Client[]
   idPrefix: string
   clientId: string
   onClientChange: (value: string) => void
@@ -41,7 +42,7 @@ export function CommonFields(props: CommonFieldsProps) {
             disabled={disabled}
           >
             <option value="">Choose a client</option>
-            {CLIENTS.map((c) => (
+            {props.clients.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
               </option>

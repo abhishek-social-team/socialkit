@@ -28,7 +28,6 @@ export async function removeSetting(key: string): Promise<void> {
 }
 
 export const SETTINGS = {
-  signedIn: 'research-desk:preview-signed-in',
   lastClient: 'research-desk:last-client',
   lastSavedPost: 'research-desk:last-saved-post',
 } as const

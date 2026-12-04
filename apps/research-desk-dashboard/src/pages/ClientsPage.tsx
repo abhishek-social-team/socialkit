@@ -81,10 +81,10 @@ export function ClientsPage() {
           key={editing?.id ?? 'new'}
           client={editing}
           existingNames={clients.filter((c) => c.id !== editing?.id).map((c) => c.name.toLowerCase())}
-          onSave={(input) => {
-            if (editing) updateClient(editing.id, input)
-            else addClient(input)
-            closeForm()
+          onSave={async (input) => {
+            const ok = editing ? await updateClient(editing.id, input) : (await addClient(input)) !== null
+            if (ok) closeForm()
+            return ok
           }}
           onCancel={clients.length > 0 ? closeForm : undefined}
         />
@@ -101,9 +101,11 @@ export function ClientsPage() {
         confirmLabel="Delete client"
         onCancel={() => setToDelete(null)}
         onConfirm={() => {
-          if (toDelete) deleteClient(toDelete.id)
-          if (toDelete && toDelete.id === editing?.id) closeForm()
+          const target = toDelete
           setToDelete(null)
+          if (!target) return
+          if (target.id === editing?.id) closeForm()
+          void deleteClient(target.id)
         }}
       />
     </div>
@@ -113,7 +115,7 @@ export function ClientsPage() {
 type ClientFormProps = {
   client: Client | undefined
   existingNames: string[]
-  onSave: (input: ClientInput) => void
+  onSave: (input: ClientInput) => Promise<boolean>
   onCancel?: () => void
 }
 
@@ -123,8 +125,9 @@ function ClientForm({ client, existingNames, onSave, onCancel }: ClientFormProps
   const [website, setWebsite] = useState(client?.website ?? '')
   const [description, setDescription] = useState(client?.description ?? '')
   const [errors, setErrors] = useState<{ name?: string; website?: string }>({})
+  const [saving, setSaving] = useState(false)
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     const next: typeof errors = {}
     const typed = normalizeUrl(website)
@@ -134,7 +137,9 @@ function ClientForm({ client, existingNames, onSave, onCancel }: ClientFormProps
     if (cleanSite === null) next.website = 'Enter a web address, for example bloomskincare.com'
     setErrors(next)
     if (Object.keys(next).length > 0) return
-    onSave({ name: name.trim(), industry: industry.trim(), website: cleanSite ?? '', description: description.trim() })
+    setSaving(true)
+    const ok = await onSave({ name: name.trim(), industry: industry.trim(), website: cleanSite ?? '', description: description.trim() })
+    if (!ok) setSaving(false) // stays open; the error banner explains what went wrong
   }
 
   return (
@@ -155,7 +160,7 @@ function ClientForm({ client, existingNames, onSave, onCancel }: ClientFormProps
         <textarea id="client-description" className="sk-input" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
       </Field>
       <div className="form-actions">
-        <Button type="submit" variant="primary">
+        <Button type="submit" variant="primary" disabled={saving}>
           {client ? 'Save changes' : 'Save client'}
         </Button>
         {onCancel ? <Button onClick={onCancel}>Cancel</Button> : null}

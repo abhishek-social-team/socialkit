@@ -187,3 +187,12 @@
 .brand-logo__img { display: block; width: 88px; height: auto; align-self: center; }
 .brand-logo__product { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: #fff; padding-left: 10px; border-left: 1px solid rgb(255 255 255 / 0.3); }
 .auth__brand { display: inline-flex; padding: 12px 18px; border-radius: var(--sk-radius-lg); background: var(--sk-brand-black); }
+
+/* Loading, banners and form messages (Phase 4) */
+.page-loading { padding: 48px 32px; color: var(--sk-text-muted); }
+.banner { display: flex; justify-content: space-between; align-items: center; gap: var(--sk-space-3); padding: 10px 14px; border-radius: var(--sk-radius); font-size: var(--sk-text-sm); }
+.banner--error { background: var(--sk-danger-soft); color: var(--sk-danger); }
+.banner--floating { position: sticky; top: 0; z-index: 5; margin: 12px 32px 0; }
+.banner__action { flex: none; border: 0; background: none; padding: 0; font-weight: 600; color: inherit; text-decoration: underline; cursor: pointer; }
+.form-error { padding: 8px 12px; border-radius: var(--sk-radius); background: var(--sk-danger-soft); color: var(--sk-danger); font-size: var(--sk-text-sm); }
+.form-notice { padding: 8px 12px; border-radius: var(--sk-radius); background: var(--sk-teal-soft); color: var(--sk-text); font-size: var(--sk-text-sm); }

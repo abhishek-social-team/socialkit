@@ -54,3 +54,12 @@
 - Fixed: the clipboard auto-paste rejected every link (a typo made it refuse any text containing the letter "s"). Clipboard reading now also uses a second method that works before the popup has focus.
 - Copied post links: on a social site the copied post loads automatically (it wins over the post open in the tab). On other pages "This page" opens as usual, with a "Save that post instead" banner. The post you saved last is not filled in again.
 - Fixed garbled characters (for example "Â·") in two dashboard files, caused by a Windows PowerShell text-encoding problem in an earlier change.
+
+## 2026-12-04: Phase 4, Supabase, sign-in and privacy
+- Database (supabase/migrations/20261204000000_initial_schema.sql): `clients` and `research_references` tables with length and link checks, one client name per user, and every new account starting with the 10 agency clients.
+- Row Level Security on both tables: users only see and change their own rows; signed-out visitors are refused. A reference can only belong to one of its owner's clients. Deleting a client deletes its references (approved by the user).
+- Privacy test `npm run test:rls`: 21 checks with two separate test accounts, all passing.
+- Dashboard: real sign-in and account creation (Supabase Auth), pages need sign-in, all data comes from and is saved to Supabase, error banners when something fails, real email and sign out. Settings: "Add starting clients" and "Delete all my data" replace the preview tools.
+- Extension: real sign-in (session kept in chrome.storage.local), clients loaded from your account, Save writes to your account, "View in dashboard" opens the saved item. Built bundle checked: no remote code, only the publishable key.
+- Settings live in a git-ignored `.env` (see .env.example and docs/supabase.md). Email confirmation is off for development; switch it back on with proper email before public release.
+

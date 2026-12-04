@@ -6,6 +6,8 @@ import { defineConfig } from 'vite'
 // Files in public/ (including manifest.json) are copied into dist/ as-is.
 export default defineConfig({
   plugins: [react()],
+  // Supabase settings come from the .env file in the main socialkit folder.
+  envDir: '../..',
   build: {
     rolldownOptions: {
       input: {

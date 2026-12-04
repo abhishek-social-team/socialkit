@@ -4,14 +4,14 @@ import { BrowserRouter } from 'react-router'
 import '@socialkit/ui/styles.css'
 import './app.css'
 import App from './App.tsx'
-import { DataProvider } from './data/DataProvider.tsx'
+import { AuthProvider } from './auth/AuthProvider.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <DataProvider>
+      <AuthProvider>
         <App />
-      </DataProvider>
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 )

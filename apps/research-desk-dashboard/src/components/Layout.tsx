@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet } from 'react-router'
 import { buttonClass } from '@socialkit/ui'
+import { useAuth } from '../auth/AuthContext.ts'
 import { useData } from '../data/DataContext.ts'
 import { BrandLogo } from './BrandLogo.tsx'
 
@@ -8,14 +9,47 @@ export function Layout() {
     <div className="app">
       <Sidebar />
       <main className="app__main">
-        <Outlet />
+        <DataStatus />
       </main>
     </div>
   )
 }
 
+// Shows a loading message, a load error with "Try again", or the page itself.
+// Errors from saving or deleting appear as a banner above the page.
+function DataStatus() {
+  const { status, error, clearError, reload } = useData()
+  if (status === 'loading') return <p className="page-loading">Loading your research…</p>
+  if (status === 'error') {
+    return (
+      <div className="page">
+        <div className="banner banner--error" role="alert">
+          <span>Couldn't load your research. {error}</span>
+          <button type="button" className="banner__action" onClick={() => void reload()}>
+            Try again
+          </button>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <>
+      {error ? (
+        <div className="banner banner--error banner--floating" role="alert">
+          <span>{error}</span>
+          <button type="button" className="banner__action" onClick={clearError}>
+            Dismiss
+          </button>
+        </div>
+      ) : null}
+      <Outlet />
+    </>
+  )
+}
+
 function Sidebar() {
   const { clients, references } = useData()
+  const { user } = useAuth()
   const counts = new Map<string, number>()
   for (const r of references) counts.set(r.clientId, (counts.get(r.clientId) ?? 0) + 1)
   const sortedClients = [...clients].sort((a, b) => a.name.localeCompare(b.name))
@@ -53,7 +87,7 @@ function Sidebar() {
         <NavLink to="/settings" className="sidebar__link">
           Settings
         </NavLink>
-        <div className="sidebar__email">you@agency.com</div>
+        <div className="sidebar__email">{user?.email}</div>
       </div>
     </aside>
   )

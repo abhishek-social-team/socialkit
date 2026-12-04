@@ -2,20 +2,35 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Button, Field } from '@socialkit/ui'
 import { DASHBOARD_URL } from '../config.ts'
+import { supabase } from '../lib/supabase.ts'
 
 // Sign in only: accounts are created on the dashboard (decision 3 in docs/wireframes.md).
 export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [errors, setErrors] = useState<{ email?: string; password?: string }>({})
+  const [formError, setFormError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
 
-  const onSubmit = (e: FormEvent) => {
+  const onSubmit = async (e: FormEvent) => {
     e.preventDefault()
     const next: typeof errors = {}
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) next.email = 'Enter a valid email address.'
     if (!password) next.password = 'Enter your password.'
     setErrors(next)
-    if (Object.keys(next).length === 0) onSignedIn()
+    setFormError(null)
+    if (Object.keys(next).length > 0) return
+    setBusy(true)
+    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+    setBusy(false)
+    if (!error) {
+      onSignedIn()
+      return
+    }
+    if (/invalid login credentials/i.test(error.message)) setFormError('Wrong email or password.')
+    else if (/email not confirmed/i.test(error.message)) setFormError('Please confirm your email first (check your inbox).')
+    else if (/fetch|network/i.test(error.message)) setFormError("Can't reach the server. Check your internet connection.")
+    else setFormError(error.message)
   }
 
   return (
@@ -30,8 +45,13 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
       <Field label="Password" htmlFor="signin-password" error={errors.password}>
         <input id="signin-password" type="password" autoComplete="current-password" className="sk-input" value={password} onChange={(e) => setPassword(e.target.value)} aria-invalid={errors.password ? true : undefined} />
       </Field>
-      <Button type="submit" variant="primary">
-        Sign in
+      {formError ? (
+        <p className="popup__notice popup__notice--warn" role="alert">
+          {formError}
+        </p>
+      ) : null}
+      <Button type="submit" variant="primary" disabled={busy}>
+        {busy ? 'Signing in…' : 'Sign in'}
       </Button>
       <p className="popup__text popup__center">
         No account yet?{' '}
@@ -39,7 +59,6 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
           Create one on the dashboard ↗
         </a>
       </p>
-      <p className="popup__preview-note">Preview: sign-in is not connected yet. Any email and password works.</p>
     </form>
   )
 }
