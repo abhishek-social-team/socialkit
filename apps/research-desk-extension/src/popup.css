@@ -93,3 +93,5 @@ textarea.sk-input--compact { min-height: 0; padding: var(--sk-space-2) 10px; res
 .popup__copied-use:hover { text-decoration: underline; }
 
 .popup__save-error { margin-bottom: var(--sk-space-2); }
+
+.popup__hint { margin: -2px 0 0 24px; font-size: var(--sk-text-xs); color: var(--sk-text-muted); }

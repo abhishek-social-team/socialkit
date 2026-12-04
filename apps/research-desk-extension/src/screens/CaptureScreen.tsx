@@ -174,8 +174,14 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
   const autoTitle = link ? `${link.platform} post${account.trim() ? ` by ${account.trim()}` : ''}` : 'Saved post'
   const postSuggestions = suggestTags({ ...EMPTY_DETAILS, url: link?.url ?? '', title: postTitle, selectedText: postText })
   const canSave = mode === 'post' ? postUrl.trim() !== '' && !notPost : pageReadable
-  // A screenshot only makes sense for the page that is open in front of you.
-  const canScreenshot = mode === 'page' && (page.status === 'full' || page.status === 'basic' || page.status === 'preview')
+  // A screenshot only makes sense for the page that is open in front of you:
+  // the article ("This page"), or the social site where the post is on screen
+  // ("Paste a post link": a picture of the post keeps who posted it, the image
+  // and the reactions, without reading the page).
+  const canScreenshot =
+    mode === 'page'
+      ? page.status === 'full' || page.status === 'basic' || page.status === 'preview'
+      : canSave && page.status === 'social'
 
   const toggleScreenshot = async (checked: boolean) => {
     if (!checked) {
@@ -368,8 +374,12 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
         {canScreenshot ? (
           <div className="popup__shot">
             <label className="popup__check">
-              <input type="checkbox" checked={screenshot !== null} onChange={(e) => void toggleScreenshot(e.target.checked)} /> Attach a screenshot of the visible page
+              <input type="checkbox" checked={screenshot !== null} onChange={(e) => void toggleScreenshot(e.target.checked)} />{' '}
+              {mode === 'post' ? 'Attach a screenshot of the post' : 'Attach a screenshot of the visible page'}
             </label>
+            {mode === 'post' && screenshot === null ? (
+              <p className="popup__hint">Captures what's on screen now, so scroll the post fully into view first.</p>
+            ) : null}
             {screenshot === 'loading' ? <p className="popup__text">Taking screenshot…</p> : null}
             {screenshot && screenshot !== 'loading' && screenshot.ok ? (
               <div className="popup__shot-preview">

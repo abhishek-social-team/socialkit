@@ -62,4 +62,4 @@
 - Dashboard: real sign-in and account creation (Supabase Auth), pages need sign-in, all data comes from and is saved to Supabase, error banners when something fails, real email and sign out. Settings: "Add starting clients" and "Delete all my data" replace the preview tools.
 - Extension: real sign-in (session kept in chrome.storage.local), clients loaded from your account, Save writes to your account, "View in dashboard" opens the saved item. Built bundle checked: no remote code, only the publishable key.
 - Settings live in a git-ignored `.env` (see .env.example and docs/supabase.md). Email confirmation is off for development; switch it back on with proper email before public release.
-
+- Post mode: "Attach a screenshot of the post" when the popup is opened on a social site (user chose this over reading LinkedIn/Instagram pages). LinkedIn: activity-only links no longer fill Posted by with junk; lnkd.in short links recognised; on a post's own page the tab title ("Name on LinkedIn: text") fills Posted by and Post text.
