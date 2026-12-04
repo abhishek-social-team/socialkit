@@ -38,6 +38,15 @@ function matchesHost(host: string, domain: string): boolean {
   return host === domain || host.endsWith(`.${domain}`)
 }
 
+// Reads "Name on LinkedIn: post text | 12 comments" style browser tab titles
+// (the tab's title only, never the page). Returns empty strings if it doesn't match.
+export function parseSocialTitle(title: string): { account: string; text: string } {
+  const clean = title.replace(/^\(\d+\+?\)\s*/, '').trim() // "(3) " unread counter
+  const match = /^(.{1,120}?) on (?:LinkedIn|Instagram|Facebook|Threads|TikTok|X)\s*:\s*["“]?(.*?)["”]?(?:\s+[|•]\s+[^|•]*)?$/s.exec(clean)
+  if (!match) return { account: '', text: '' }
+  return { account: match[1].trim(), text: (match[2] ?? '').trim().slice(0, 2000) }
+}
+
 export function parseSocialUrl(input: string): SocialLink | null {
   const url = safeUrl(normalizeUrl(input))
   if (!url) return null
@@ -64,9 +73,13 @@ export function parseSocialUrl(input: string): SocialLink | null {
   })
   const page = (platform: Platform, account = ''): SocialLink => ({ platform, url, isPost: false, account, format: null, previewSource: null })
 
+  // LinkedIn short links (lnkd.in/abc): treated as a LinkedIn post; details can't be read from them.
+  if (matchesHost(host, 'lnkd.in')) return parts[0] ? post('LinkedIn') : null
+
   if (matchesHost(host, 'linkedin.com')) {
     // linkedin.com/posts/nasscom_some-text-activity-123  -> account "nasscom"
-    if (parts[0] === 'posts' && parts[1]) return post('LinkedIn', parts[1].split('_')[0])
+    // (links without a name start with "activity-": no account in the link)
+    if (parts[0] === 'posts' && parts[1]) return post('LinkedIn', parts[1].startsWith('activity-') ? '' : parts[1].split('_')[0])
     if (parts[0] === 'feed' && parts[1] === 'update' && parts[2]) return post('LinkedIn')
     if (parts[0] === 'pulse' && parts[1]) return post('LinkedIn', '', 'Article')
     if (parts[0] === 'company' && parts[1]) return page('LinkedIn', parts[1])

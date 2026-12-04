@@ -25,7 +25,7 @@ export {
 } from './utils.ts'
 export { suggestTags, suggestType } from './suggest.ts'
 export type { PageDetails } from './suggest.ts'
-export { COPY_LINK_HELP, parseSocialUrl } from './social.ts'
+export { COPY_LINK_HELP, parseSocialTitle, parseSocialUrl } from './social.ts'
 export type { PreviewSource, SocialLink } from './social.ts'
 export { referencesToCsv, referencesToJson } from './export.ts'
 export { STARTING_CLIENT_NAMES, createSampleData } from './sample-data.ts'

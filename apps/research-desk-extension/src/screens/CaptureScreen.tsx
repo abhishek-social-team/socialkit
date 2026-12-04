@@ -7,6 +7,7 @@ import {
   friendlyDbError,
   isReferenceType,
   normalizeUrl,
+  parseSocialTitle,
   parseSocialUrl,
   parseTags,
   referenceToRow,
@@ -142,9 +143,16 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
         // A social post (the page you are on, or a link you right-clicked):
         // switch to post mode with the link filled in.
         setMode('post')
-        const tabTitle = startPostUrl === captured.url ? captured.title.replace(/^\(\d+\)\s*/, '') : ''
+        const onThatPost = startPostUrl === captured.url
+        const tabTitle = onThatPost ? captured.title.replace(/^\(\d+\+?\)\s*/, '') : ''
         applyPostUrl(startPostUrl, tabTitle)
-        if (startPostText) setPostText(startPostText)
+        // On the post's own page, the tab title often says who posted and how it starts.
+        const fromTitle = onThatPost ? parseSocialTitle(captured.title) : { account: '', text: '' }
+        if (fromTitle.account) {
+          setAccount((current) => current || fromTitle.account)
+          setPostTitle(`${fromTitle.account}: ${fromTitle.text || 'post'}`.slice(0, 160))
+        }
+        if (startPostText || fromTitle.text) setPostText(startPostText || fromTitle.text)
       }
     })
     return () => {
