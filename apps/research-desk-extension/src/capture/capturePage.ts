@@ -68,6 +68,7 @@ export async function startCapture(): Promise<CaptureStart> {
   const selection = pending?.selectionText ?? ''
   if (selection) page.selectedText = selection // Chrome's own copy of the highlighted text
 
-  if (page.status === 'social') return { page, postUrl: page.url, postText: selection }
+  // Only a single post's link is filled in, never a feed, profile or home page.
+  if (page.status === 'social' && parseSocialUrl(page.url)?.isPost) return { page, postUrl: page.url, postText: selection }
   return { page, postUrl: null, postText: '' }
 }

@@ -168,3 +168,16 @@
   .form-side { padding-left: 0; border-left: 0; }
 }
 .ref-row__social { color: var(--sk-text-secondary); font-weight: 500; }
+
+/* Ethinos brand: navy sidebar */
+.sidebar { background: var(--sk-brand-navy); border-right-color: var(--sk-brand-navy); color: #fff; }
+.sidebar .sk-logo { color: #fff; }
+.sidebar__heading, .sidebar__count, .sidebar__email, .sidebar__link--muted { color: rgb(255 255 255 / 0.62); }
+.sidebar__heading a:hover { color: #fff; }
+.sidebar__link { color: rgb(255 255 255 / 0.9); }
+.sidebar__link:hover { background: rgb(255 255 255 / 0.08); }
+.sidebar__link.active { background: rgb(255 255 255 / 0.14); color: #fff; box-shadow: inset 3px 0 0 var(--sk-brand-teal); }
+.sidebar__link.active .sidebar__count { color: #fff; }
+.sidebar__footer { border-top-color: rgb(255 255 255 / 0.14); }
+.sidebar .sk-btn--primary { background: var(--sk-brand-orange); color: #fff; }
+.sidebar .sk-btn--primary:hover { background: #e65c00; }

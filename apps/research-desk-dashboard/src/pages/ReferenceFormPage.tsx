@@ -80,7 +80,8 @@ export function ReferenceFormPage() {
   // Pasting a social post link fills platform, account and format (if still empty).
   const onUrlChange = (e: ChangeEvent<HTMLInputElement>) => {
     const value = e.target.value
-    const social = parseSocialUrl(value)
+    const found = parseSocialUrl(value)
+    const social = found?.isPost ? found : null // feeds and profiles are not posts
     setForm((f) => ({
       ...f,
       url: value,

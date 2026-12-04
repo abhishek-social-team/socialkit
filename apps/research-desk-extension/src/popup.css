@@ -78,3 +78,11 @@ textarea.sk-input--compact { min-height: 0; padding: var(--sk-space-2) 10px; res
 .popup__shot { display: flex; flex-direction: column; gap: 6px; }
 .popup__shot-preview img { width: 100%; max-height: 140px; object-fit: cover; object-position: top; border: 1px solid var(--sk-border); border-radius: var(--sk-radius); }
 .popup__shot-preview .popup__text { margin-top: 4px; font-size: var(--sk-text-xs); }
+
+/* Ethinos brand */
+.popup__header { background: var(--sk-brand-navy); border-bottom-color: var(--sk-brand-navy); color: #fff; }
+.popup__header-links a, .popup__link-button { color: rgb(255 255 255 / 0.72); }
+.popup__header-links a:hover, .popup__link-button:hover { color: #fff; }
+.popup__tabs button[aria-pressed='true'] { color: var(--sk-brand-blue); box-shadow: 0 1px 2px rgb(16 24 40 / 0.08), inset 0 -2px 0 var(--sk-brand-orange); }
+.popup__tick { background: var(--sk-teal-soft); color: var(--sk-brand-navy); }
+.post-card { border-color: var(--sk-border); border-left: 3px solid var(--sk-brand-teal); }

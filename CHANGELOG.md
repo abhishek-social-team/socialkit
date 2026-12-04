@@ -45,4 +45,7 @@
 - Screenshots: "Attach a screenshot of the visible page" now captures a JPEG preview (max 5 MB). Chrome docs confirm captureVisibleTab works with activeTab, so no broad permission is needed. Not stored yet (Phase 6).
 - Popup settings (signed in, last client) moved to chrome.storage.local; right-click details passed via chrome.storage.session.
 - Extension permissions now: activeTab, scripting, storage, contextMenus (all pre-approved in the brief). Added a background service worker for the right-click menu.
+- Social links: feeds, home pages and profiles (for example x.com/home) are no longer treated as posts. The popup only fills in a single post's link, shows how to copy a post link on that platform, and warns if a feed or profile link is pasted.
+- Popup tabs reordered: "Paste a post link" first, "This page" second. Articles still open on "This page" automatically.
+- Ethinos brand colours (deep blue #0213a9, navy #000364, teal #49c1ba, orange #ff6600, taken from ethinos.com): navy dashboard sidebar and popup header, blue buttons and links, orange "New reference" button and active-tab marker, teal accents.
 - Fixed garbled characters (for example "Â·") in two dashboard files, caused by a Windows PowerShell text-encoding problem in an earlier change.

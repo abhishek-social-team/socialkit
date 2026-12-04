@@ -12,20 +12,27 @@
   --sk-text-xl: 20px;
   --sk-text-2xl: 24px;
 
+  /* Brand: Ethinos palette (from ethinos.com) */
+  --sk-brand-blue: #0213a9;
+  --sk-brand-navy: #000364;
+  --sk-brand-teal: #49c1ba;
+  --sk-brand-orange: #ff6600;
+
   /* Colour */
   --sk-text: #1f2328;
   --sk-text-secondary: #3d444d;
   --sk-text-muted: #59636e;
   --sk-bg: #ffffff;
-  --sk-bg-subtle: #f7f8f9;
+  --sk-bg-subtle: #f6f7fb;
   --sk-bg-hover: #eff1f3;
-  --sk-bg-selected: #e8ebef;
+  --sk-bg-selected: #e7e9fa;
   --sk-border: #e3e5e8;
   --sk-border-strong: #d0d4d9;
-  --sk-primary: #1f2328;
-  --sk-primary-hover: #363c44;
-  --sk-accent: #3b5bdb;
-  --sk-accent-soft: #eef1fd;
+  --sk-primary: var(--sk-brand-blue);
+  --sk-primary-hover: var(--sk-brand-navy);
+  --sk-accent: var(--sk-brand-blue);
+  --sk-accent-soft: #eceefc;
+  --sk-teal-soft: #e6f6f5;
   --sk-danger: #b42318;
   --sk-danger-soft: #fdecea;
 
@@ -40,7 +47,7 @@
   --sk-space-5: 20px;
   --sk-space-6: 24px;
   --sk-space-8: 32px;
-  --sk-focus-ring: 0 0 0 3px rgb(59 91 219 / 0.3);
+  --sk-focus-ring: 0 0 0 3px rgb(2 19 169 / 0.28);
   --sk-shadow-lg: 0 12px 32px rgb(16 24 40 / 0.16);
 }
 
@@ -113,11 +120,11 @@ select.sk-input { padding-right: var(--sk-space-8); }
 
 /* Logo */
 .sk-logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
-.sk-logo__mark { width: 22px; height: 22px; border-radius: 6px; background: var(--sk-primary); display: grid; place-items: center; }
-.sk-logo__mark::after { content: ''; width: 8px; height: 8px; border-radius: 2px; background: #fff; }
+.sk-logo__mark { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, var(--sk-brand-blue), var(--sk-brand-navy)); display: grid; place-items: center; }
+.sk-logo__mark::after { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--sk-brand-orange); }
 
 /* "Why are you saving this?" note: the product's key field */
-.sk-why { padding: var(--sk-space-3) var(--sk-space-4); border-radius: var(--sk-radius-lg); background: var(--sk-accent-soft); }
+.sk-why { padding: var(--sk-space-3) var(--sk-space-4); border-radius: var(--sk-radius-lg); background: var(--sk-teal-soft); border-left: 3px solid var(--sk-brand-teal); }
 .sk-why__label { font-size: var(--sk-text-xs); font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--sk-accent); }
 
 /* Empty state */

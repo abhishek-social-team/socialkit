@@ -1,4 +1,4 @@
-import { POST_FORMATS } from '@socialkit/shared'
+import { COPY_LINK_HELP, POST_FORMATS } from '@socialkit/shared'
 import type { PostFormat, SocialLink } from '@socialkit/shared'
 import { Field } from '@socialkit/ui'
 
@@ -9,6 +9,8 @@ type PostFieldsProps = {
   onPostUrlChange: (value: string) => void
   postUrlError?: string
   link: SocialLink | null
+  notPost: SocialLink | null
+  helpPlatform: SocialLink['platform'] | null
   preview: PreviewState
   account: string
   onAccountChange: (value: string) => void
@@ -40,7 +42,7 @@ export function PostFields(props: PostFieldsProps) {
         label="Post link"
         htmlFor="post-url"
         error={props.postUrlError}
-        hint={props.postUrl ? undefined : 'Copy the post link on LinkedIn, X, Instagram, YouTube…, then press Ctrl+V here.'}
+        hint={props.postUrl ? undefined : props.helpPlatform ? `${COPY_LINK_HELP[props.helpPlatform]} Then press Ctrl+V here.` : "Copy a single post's link on LinkedIn, X, Instagram, YouTube…, then press Ctrl+V here."}
       >
         <input
           id="post-url"
@@ -67,13 +69,17 @@ export function PostFields(props: PostFieldsProps) {
             <p className="post-card__status">{previewMessage(link, preview)}</p>
           </div>
         </div>
+      ) : props.notPost ? (
+        <p className="popup__notice popup__notice--warn" role="alert">
+          This is a {props.notPost.platform} {props.notPost.account ? `profile (${props.notPost.account})` : 'feed or home page'} link, not a single post. {COPY_LINK_HELP[props.notPost.platform]}
+        </p>
       ) : looksLikeLink ? (
         <p className="popup__notice">
           This doesn't look like a social post link. You can still save it, or use <strong>This page</strong> for articles.
         </p>
       ) : null}
 
-      {props.postUrl ? (
+      {props.postUrl && !props.notPost ? (
         <>
           <Field label="Posted by (page or person)" htmlFor="post-account">
             <input id="post-account" className="sk-input sk-input--compact" value={props.account} onChange={(e) => props.onAccountChange(e.target.value)} placeholder="e.g. @nasscom or Nasscom" />

@@ -9,10 +9,30 @@ export type PreviewSource = 'youtube' | 'x' | 'tiktok' | null
 export type SocialLink = {
   platform: Platform
   url: string
+  isPost: boolean // false for feeds, profiles, search and other non-post pages
   account: string
   format: PostFormat | null
   previewSource: PreviewSource
 }
+
+// How to copy a single post's link on each platform (shown in the popup).
+export const COPY_LINK_HELP: Record<Platform, string> = {
+  LinkedIn: 'On the post, click ••• → Copy link to post.',
+  X: "On the post, click the share icon → Copy link. Or right-click the post's time → Save link to Research Desk.",
+  Instagram: 'On the post, click ••• → Copy link.',
+  Facebook: "On the post, click ••• or Share → Copy link. Or right-click the post's date → Save link to Research Desk.",
+  TikTok: 'On the video, click Share → Copy link.',
+  YouTube: 'Under the video, click Share → Copy.',
+  Threads: 'On the post, click the share icon → Copy link.',
+}
+
+// X pages that are not someone's account (so x.com/home is not "@home").
+const X_RESERVED = new Set([
+  'home', 'explore', 'notifications', 'messages', 'search', 'settings', 'compose', 'i', 'hashtag', 'lists',
+  'bookmarks', 'communities', 'jobs', 'premium', 'login', 'logout', 'signup', 'tos', 'privacy',
+])
+const INSTAGRAM_RESERVED = new Set(['explore', 'direct', 'accounts', 'stories', 'reels', 'p', 'reel', 'tv'])
+const FACEBOOK_RESERVED = new Set(['watch', 'reel', 'groups', 'events', 'marketplace', 'gaming', 'friends', 'notifications', 'messages', 'search', 'home.php', 'login', 'share', 'photo', 'photo.php', 'permalink.php', 'story.php'])
 
 function matchesHost(host: string, domain: string): boolean {
   return host === domain || host.endsWith(`.${domain}`)
@@ -23,6 +43,7 @@ export function parseSocialUrl(input: string): SocialLink | null {
   if (!url) return null
   const parsed = new URL(url)
   const host = parsed.hostname.toLowerCase()
+  const q = parsed.searchParams
   const parts = parsed.pathname
     .split('/')
     .filter(Boolean)
@@ -33,70 +54,86 @@ export function parseSocialUrl(input: string): SocialLink | null {
         return p
       }
     })
-  const link = (platform: Platform, account = '', format: PostFormat | null = null, previewSource: PreviewSource = null): SocialLink => ({
+  const post = (platform: Platform, account = '', format: PostFormat | null = null, previewSource: PreviewSource = null): SocialLink => ({
     platform,
     url,
+    isPost: true,
     account,
     format,
     previewSource,
   })
+  const page = (platform: Platform, account = ''): SocialLink => ({ platform, url, isPost: false, account, format: null, previewSource: null })
 
   if (matchesHost(host, 'linkedin.com')) {
     // linkedin.com/posts/nasscom_some-text-activity-123  -> account "nasscom"
-    if (parts[0] === 'posts' && parts[1]) return link('LinkedIn', parts[1].split('_')[0])
-    if (parts[0] === 'pulse') return link('LinkedIn', '', 'Article')
-    if (parts[0] === 'company' && parts[1] && parts[2] === 'posts') return link('LinkedIn', parts[1])
-    return link('LinkedIn')
+    if (parts[0] === 'posts' && parts[1]) return post('LinkedIn', parts[1].split('_')[0])
+    if (parts[0] === 'feed' && parts[1] === 'update' && parts[2]) return post('LinkedIn')
+    if (parts[0] === 'pulse' && parts[1]) return post('LinkedIn', '', 'Article')
+    if (parts[0] === 'company' && parts[1]) return page('LinkedIn', parts[1])
+    if (parts[0] === 'in' && parts[1]) return page('LinkedIn', parts[1])
+    return page('LinkedIn') // feed, search, notifications…
   }
 
   if (matchesHost(host, 'x.com') || matchesHost(host, 'twitter.com')) {
     // x.com/nasscom/status/123 -> "@nasscom"
-    if (parts[1] === 'status' && parts[0] !== 'i') return link('X', `@${parts[0]}`, null, 'x')
-    if (parts[0] === 'i' && parts.includes('status')) return link('X', '', null, 'x')
-    return link('X', parts[0] ? `@${parts[0]}` : '')
+    if (parts[0] === 'i' && parts.includes('status')) return post('X', '', null, 'x')
+    if (parts[1] === 'status' && parts[2] && !X_RESERVED.has(parts[0])) return post('X', `@${parts[0]}`, null, 'x')
+    if (parts[0] && !X_RESERVED.has(parts[0])) return page('X', `@${parts[0]}`)
+    return page('X') // home feed, explore, notifications…
   }
 
   if (matchesHost(host, 'instagram.com')) {
     const kinds = ['p', 'reel', 'reels', 'tv']
     let account = ''
-    let kindIndex = 0
+    let k = 0
     // Newer links include the account: instagram.com/nasscom/p/ABC/
-    if (parts.length >= 2 && !kinds.includes(parts[0]) && kinds.includes(parts[1])) {
+    if (parts.length >= 3 && !kinds.includes(parts[0]) && kinds.includes(parts[1])) {
       account = `@${parts[0]}`
-      kindIndex = 1
+      k = 1
     }
-    const kind = parts[kindIndex]
-    if (kind === 'reel' || kind === 'reels') return link('Instagram', account, 'Reel / Short')
-    if (kind === 'tv') return link('Instagram', account, 'Video')
-    if (kind === 'p') return link('Instagram', account) // a single image or a carousel: user picks
-    return link('Instagram', parts[0] ? `@${parts[0]}` : '')
+    const kind = parts[k]
+    const code = parts[k + 1]
+    if (code && (kind === 'reel' || kind === 'reels')) return post('Instagram', account, 'Reel / Short')
+    if (code && kind === 'tv') return post('Instagram', account, 'Video')
+    if (code && kind === 'p') return post('Instagram', account) // single image or carousel: user picks
+    if (parts[0] && !INSTAGRAM_RESERVED.has(parts[0])) return page('Instagram', `@${parts[0]}`)
+    return page('Instagram')
   }
 
-  if (matchesHost(host, 'fb.watch')) return link('Facebook', '', 'Video')
+  if (matchesHost(host, 'fb.watch')) return parts[0] ? post('Facebook', '', 'Video') : page('Facebook')
   if (matchesHost(host, 'facebook.com')) {
-    if (parts[0] === 'reel') return link('Facebook', '', 'Reel / Short')
-    if (parts[0] === 'watch') return link('Facebook', '', 'Video')
-    const page = parts[0] && !parts[0].includes('.php') ? parts[0] : ''
-    if (parts.includes('videos')) return link('Facebook', page, 'Video')
-    return link('Facebook', page)
+    const pageName = parts[0] && !FACEBOOK_RESERVED.has(parts[0]) && !parts[0].includes('.php') ? parts[0] : ''
+    if (parts[0] === 'reel' && parts[1]) return post('Facebook', '', 'Reel / Short')
+    if (parts[0] === 'watch' && q.get('v')) return post('Facebook', '', 'Video')
+    if (parts[0] === 'share' && parts[1]) return post('Facebook', '', parts[1] === 'v' || parts[1] === 'r' ? 'Video' : null)
+    if ((parts[0] === 'permalink.php' || parts[0] === 'story.php') && q.get('story_fbid')) return post('Facebook')
+    if ((parts[0] === 'photo' || parts[0] === 'photo.php') && q.get('fbid')) return post('Facebook', '', 'Static image')
+    if (parts[0] === 'groups' && parts[2] === 'posts' && parts[3]) return post('Facebook', parts[1])
+    if (pageName && parts[1] === 'posts' && parts[2]) return post('Facebook', pageName)
+    if (pageName && parts[1] === 'videos' && parts[2]) return post('Facebook', pageName, 'Video')
+    return page('Facebook', pageName)
   }
 
   if (matchesHost(host, 'tiktok.com')) {
+    if (host.startsWith('vm.') || host.startsWith('vt.')) return parts[0] ? post('TikTok', '', 'Video', 'tiktok') : page('TikTok')
     const account = parts[0]?.startsWith('@') ? parts[0] : ''
-    if (parts[1] === 'photo') return link('TikTok', account, 'Carousel', 'tiktok')
-    return link('TikTok', account, 'Video', 'tiktok')
+    if (account && parts[1] === 'photo' && parts[2]) return post('TikTok', account, 'Carousel', 'tiktok')
+    if (account && parts[1] === 'video' && parts[2]) return post('TikTok', account, 'Video', 'tiktok')
+    return page('TikTok', account)
   }
 
-  if (matchesHost(host, 'youtu.be')) return link('YouTube', '', 'Video', 'youtube')
+  if (matchesHost(host, 'youtu.be')) return parts[0] ? post('YouTube', '', 'Video', 'youtube') : page('YouTube')
   if (matchesHost(host, 'youtube.com')) {
-    if (parts[0] === 'shorts') return link('YouTube', '', 'Reel / Short', 'youtube')
-    if (parts[0] === 'live') return link('YouTube', '', 'Live', 'youtube')
-    if (parts[0] === 'watch') return link('YouTube', '', 'Video', 'youtube')
-    return link('YouTube', parts[0]?.startsWith('@') ? parts[0] : '')
+    if (parts[0] === 'shorts' && parts[1]) return post('YouTube', '', 'Reel / Short', 'youtube')
+    if (parts[0] === 'live' && parts[1]) return post('YouTube', '', 'Live', 'youtube')
+    if (parts[0] === 'watch' && q.get('v')) return post('YouTube', '', 'Video', 'youtube')
+    return page('YouTube', parts[0]?.startsWith('@') ? parts[0] : '')
   }
 
   if (matchesHost(host, 'threads.net') || matchesHost(host, 'threads.com')) {
-    return link('Threads', parts[0]?.startsWith('@') ? parts[0] : '')
+    const account = parts[0]?.startsWith('@') ? parts[0] : ''
+    if (account && parts[1] === 'post' && parts[2]) return post('Threads', account)
+    return page('Threads', account)
   }
 
   return null

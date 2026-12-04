@@ -43,7 +43,7 @@ const EMPTY_DETAILS = { title: '', url: '', selectedText: '', description: '', a
 
 export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => void }) {
   const [page, setPage] = useState<CapturedPage | null>(null)
-  const [mode, setMode] = useState<Mode>('page')
+  const [mode, setMode] = useState<Mode>('post')
 
   // "This page" (articles and other web pages)
   const [title, setTitle] = useState('')
@@ -55,6 +55,10 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
   // "Paste a post link" (social posts)
   const [postUrl, setPostUrl] = useState('')
   const [link, setLink] = useState<SocialLink | null>(null)
+  // Set when the pasted link is a feed, profile or home page instead of a single post.
+  const [notPost, setNotPost] = useState<SocialLink | null>(null)
+  // The social platform open in the tab (to show how to copy a post's link there).
+  const [helpPlatform, setHelpPlatform] = useState<SocialLink['platform'] | null>(null)
   const [preview, setPreview] = useState<PreviewState>({ status: 'idle' })
   const [account, setAccount] = useState('')
   const [format, setFormat] = useState<PostFormat | ''>('')
@@ -72,7 +76,9 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
 
   const applyPostUrl = (value: string, fallbackTitle = '') => {
     setPostUrl(value)
-    const parsed = parseSocialUrl(value)
+    const found = parseSocialUrl(value)
+    const parsed = found?.isPost ? found : null
+    setNotPost(found && !found.isPost ? found : null)
     if (parsed && parsed.url === link?.url) return // same post, keep the user's edits
     setLink(parsed)
     setAccount(parsed?.account ?? '')
@@ -113,6 +119,10 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
       setSelectedText(captured.selectedText)
       setPageType((current) => suggestType(captured) ?? current)
       setPageSuggestions(suggestTags(captured))
+      const onSocial = parseSocialUrl(captured.url)
+      setHelpPlatform(onSocial?.platform ?? null)
+      // Articles and other web pages open "This page"; social sites stay on "Paste a post link".
+      if (!startPostUrl && (captured.status === 'full' || captured.status === 'basic' || captured.status === 'link' || captured.status === 'preview')) setMode('page')
       if (startPostUrl) {
         // A social post (the page you are on, or a link you right-clicked):
         // switch to post mode with the link filled in.
@@ -140,7 +150,7 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
   const pageReadable = page.status !== 'unsupported'
   const autoTitle = link ? `${link.platform} post${account.trim() ? ` by ${account.trim()}` : ''}` : 'Saved post'
   const postSuggestions = suggestTags({ ...EMPTY_DETAILS, url: link?.url ?? '', title: postTitle, selectedText: postText })
-  const canSave = mode === 'post' ? postUrl.trim() !== '' : pageReadable
+  const canSave = mode === 'post' ? postUrl.trim() !== '' && !notPost : pageReadable
   // A screenshot only makes sense for the page that is open in front of you.
   const canScreenshot = mode === 'page' && (page.status === 'full' || page.status === 'basic' || page.status === 'preview')
 
@@ -215,11 +225,11 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
   return (
     <form className="popup__form" onSubmit={onSubmit} noValidate>
       <div className="popup__tabs" role="group" aria-label="What are you saving?">
-        <button type="button" aria-pressed={mode === 'page'} onClick={() => setMode('page')}>
-          This page
-        </button>
         <button type="button" aria-pressed={mode === 'post'} onClick={() => setMode('post')}>
           Paste a post link
+        </button>
+        <button type="button" aria-pressed={mode === 'page'} onClick={() => setMode('page')}>
+          This page
         </button>
       </div>
 
@@ -257,6 +267,8 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
             onPostUrlChange={(value) => applyPostUrl(value)}
             postUrlError={errors.postUrl}
             link={link}
+            notPost={notPost}
+            helpPlatform={helpPlatform}
             preview={preview}
             account={account}
             onAccountChange={setAccount}
