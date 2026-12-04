@@ -1,0 +1,24 @@
+{
+  "name": "socialkit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Open-source browser utilities for social media professionals. First product: Social Research Desk.",
+  "license": "MIT",
+  "author": "abhishek-social-team",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/abhishek-social-team/socialkit.git"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}
