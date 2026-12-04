@@ -62,8 +62,10 @@ socialkit/
 After each milestone: tell the user what should happen, what they should see, how to verify, and update CHANGELOG.md. Do not promise release dates.
 
 ## Current status (2026-12-04)
-- Phase 1 in progress. Git repo initialised on branch `main` at C:\dev\socialkit, 5 commits. README, MIT LICENSE, .gitignore and CHANGELOG.md all have content.
+- Phase 1 in progress. Git repo on branch `main` at C:\dev\socialkit. README, MIT LICENSE, .gitignore, CHANGELOG.md and CLAUDE.md committed.
+- Public GitHub repo: https://github.com/abhishek-social-team/socialkit (remote `origin`, `main` pushed). GitHub CLI (`gh`) is NOT installed; Git Credential Manager handles login (first push was done by the user in VS Code terminal).
+- Root package.json with npm workspaces (`apps/*`, `packages/*`) and package-lock.json committed; `npm install` runs clean (0 workspaces until apps are scaffolded).
 - Empty planned folders (apps/, packages/, supabase/, docs/) are created and committed with .gitkeep files.
 - Git identity (global): name `dumpxd`, email `282175589+abhishek-social-team@users.noreply.github.com` (GitHub no-reply, so the real email stays private). GitHub username: `abhishek-social-team`.
 - Windows quirks already solved: PowerShell execution policy set to RemoteSigned for CurrentUser; Git needed PATH fix.
-- NEXT: (1) commit CLAUDE.md; (2) create public GitHub repo `socialkit` (no README/licence/gitignore from GitHub, since they exist locally), add remote, push `main`; (3) set up the npm workspaces root package.json and scaffold React + TypeScript + Vite apps; confirm they run locally; (4) present wireframes and navigation for approval before building screens.
+- NEXT: (1) scaffold React + TypeScript + Vite apps (dashboard, extension) and packages (ui, shared); confirm they run locally; (2) present wireframes and navigation for approval before building screens.
