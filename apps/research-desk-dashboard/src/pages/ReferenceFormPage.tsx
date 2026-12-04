@@ -3,8 +3,7 @@ import type { ChangeEvent, FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { DEFAULT_REFERENCE_TYPE, formatTags, isReferenceType, normalizeUrl, parseTags, safeUrl } from '@socialkit/shared'
 import type { ReferenceInput } from '@socialkit/shared'
-import { Button, EmptyState, Field, buttonClass } from '@socialkit/ui'
-import { TypeOptions } from '../components/TypeOptions.tsx'
+import { Button, EmptyState, Field, TypeOptions, buttonClass } from '@socialkit/ui'
 import { useData } from '../data/DataContext.ts'
 
 type FormState = {
@@ -98,7 +97,7 @@ export function ReferenceFormPage() {
   return (
     <div className="page">
       <button type="button" className="back-link" onClick={() => navigate(-1)}>
-        ← Back
+        â† Back
       </button>
       <header className="page-header">
         <h1 className="page-title">{existing ? 'Edit reference' : 'New reference'}</h1>

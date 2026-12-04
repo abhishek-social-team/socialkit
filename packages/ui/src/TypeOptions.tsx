@@ -1,6 +1,7 @@
 import { REFERENCE_TYPE_GROUPS } from '@socialkit/shared'
 
-// <option>s for a type dropdown, under group headings (Social media, Creative, ...).
+// <option>s for a reference-type dropdown, under group headings
+// (Social media, Creative, ...). Put inside a <select>.
 export function TypeOptions() {
   return (
     <>

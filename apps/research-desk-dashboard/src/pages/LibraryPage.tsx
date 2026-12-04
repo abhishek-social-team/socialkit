@@ -1,14 +1,13 @@
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
 import { domainFromUrl, formatDate, formatTags } from '@socialkit/shared'
-import { Button, EmptyState, TypeBadge, buttonClass } from '@socialkit/ui'
+import { Button, EmptyState, TypeBadge, TypeOptions, buttonClass } from '@socialkit/ui'
 import { useData } from '../data/DataContext.ts'
 import { ReferenceDetail } from '../components/ReferenceDetail.tsx'
-import { TypeOptions } from '../components/TypeOptions.tsx'
 import { Welcome } from '../components/Welcome.tsx'
 
 // The library: all references, or one client's references (/client/:clientId).
 // Search, filters, sort and the open reference live in the address bar
-// (?q=…&type=…&tag=…&sort=…&ref=…) so the back button and bookmarks work.
+// (?q=â€¦&type=â€¦&tag=â€¦&sort=â€¦&ref=â€¦) so the back button and bookmarks work.
 export function LibraryPage() {
   const { clientId } = useParams()
   const { clients, references } = useData()
@@ -57,7 +56,7 @@ export function LibraryPage() {
 
   const title = client ? client.name : 'All references'
   const subtitle = client
-    ? `${inScope.length} saved${client.industry ? ` · ${client.industry}` : ''}`
+    ? `${inScope.length} saved${client.industry ? ` Â· ${client.industry}` : ''}`
     : `${references.length} saved across ${clients.length} ${clients.length === 1 ? 'client' : 'clients'}`
 
   return (
@@ -90,7 +89,7 @@ export function LibraryPage() {
             id="library-search"
             type="search"
             className="sk-input toolbar__search"
-            placeholder="Search titles, notes, tags…"
+            placeholder="Search titles, notes, tagsâ€¦"
             value={q}
             onChange={(e) => update('q', e.target.value)}
           />

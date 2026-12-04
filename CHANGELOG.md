@@ -27,3 +27,7 @@
 - Sample data is kept in the browser's localStorage until Supabase is connected (Phase 4).
 - Replaced the made-up sample clients with the agency's 10 real clients (Amazon Ads, Capgemini India, Ankit Jindal, GDAI, Kirloskar Electric, Ester Industries, Experian India, Crown Information Management, Mastek, Nasscom). Their libraries start empty; no made-up references. Storage key bumped to v2 so browsers pick up the new list.
 - Expanded reference types from 7 to 20, in 5 groups (Social media, Creative, Research and insights, Platforms and tools, Other). Type dropdowns show group headings. New references default to "Competitor post". See docs/wireframes.md.
+- Built the extension popup screens: sign in (sign-in only, link to create an account on the dashboard), review and save (title, selected text, client, grouped type, tags, "Why are you saving this?"), saved confirmation. Uses the shared UI kit and the same client list and types as the dashboard.
+- Popup preview limits: shows a made-up sample page (real page capture is Phase 3), saves are not stored yet (Phase 4), screenshot checkbox disabled (coming soon). The popup remembers the last client you saved to.
+- Moved the grouped type dropdown (`TypeOptions`) into `@socialkit/ui` so both apps share it; removed the old placeholder component.
+- Verified the built extension loads no remote code or fonts (Inter is bundled).
