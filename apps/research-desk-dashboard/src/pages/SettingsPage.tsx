@@ -34,7 +34,7 @@ export function SettingsPage() {
     const date = new Date().toISOString().slice(0, 10)
     const name = `research-desk-${scopeClient ? slugify(scopeClient.name) : 'all'}-${date}`
     if (format === 'csv') downloadFile(`${name}.csv`, referencesToCsv(toExport, clients), 'text/csv;charset=utf-8')
-    else downloadFile(`${name}.json`, referencesToJson(toExport, clients), 'application/json')
+    else downloadFile(`${name}.json`, referencesToJson(toExport, clients, { allClients: !scopeClient }), 'application/json')
   }
 
   return (

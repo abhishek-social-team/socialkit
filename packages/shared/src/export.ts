@@ -48,12 +48,13 @@ export function referencesToCsv(references: Reference[], clients: Client[]): str
   return '﻿' + [CSV_COLUMNS.join(','), ...rows.map((row) => row.join(','))].join('\r\n')
 }
 
-export function referencesToJson(references: Reference[], clients: Client[]): string {
+// allClients: a full backup keeps every client, even ones with no references yet.
+export function referencesToJson(references: Reference[], clients: Client[], options: { allClients?: boolean } = {}): string {
   const usedClientIds = new Set(references.map((r) => r.clientId))
   return JSON.stringify(
     {
       exportedAt: new Date().toISOString(),
-      clients: clients.filter((c) => usedClientIds.has(c.id)),
+      clients: options.allClients ? clients : clients.filter((c) => usedClientIds.has(c.id)),
       references,
     },
     null,

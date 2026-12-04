@@ -77,3 +77,9 @@
 - Privacy test extended to 34 checks (13 for screenshots), all passing.
 - Export: CSV and JSON include every reference field; screenshot images are not included in exports (they are private files).
 
+## 2026-12-04: Phase 7, quality checks
+- Added `npm test`: 40 automated checks of the shared helpers (all pass). Privacy test `npm run test:rls`: 34/34. Typecheck, lint, build pass; `npm audit` finds 0 vulnerabilities; no secrets in the repo; built extension has no remote code.
+- Checked permissions against Chrome's official permission list and Web Store policies (narrowest permissions; only clipboardRead shows an install warning).
+- Fixed: full JSON backup now keeps clients that have no references; expired sessions show "Please sign in again".
+- Results, a 10-minute manual checklist and the release to-do list (privacy policy, store disclosure, icons, dashboard hosting, email + password reset, Supabase settings) are in docs/qa.md.
+

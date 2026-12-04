@@ -89,4 +89,5 @@ After each milestone: tell the user what should happen, what they should see, ho
 - Phase 4 CONFIRMED working end to end by the user (2026-12-04). Post-mode screenshot (preview only) added at user request (option A; reading LinkedIn/Instagram pages rejected).
 - Phase 5: features already built in Phase 2; gaps fixed: references load in pages of 1,000 (DataProvider loadAllReferences), popup tag suggestions use the user's recent tags (src/clients.ts loadRecentTags).
 - Phase 6 BUILT (2026-12-04): migration 20261204010000_screenshots.sql applied by the user (private bucket "screenshots", per-user folder policies, column renamed screenshot_path). Extension uploads on save (src/capture/uploadScreenshot.ts); dashboard shows via signed URL (components/Screenshot.tsx), DataProvider removes files on delete. npm run test:rls = 34/34. Note: storage downloads can be CDN-cached for a few seconds after delete (owner only). Awaiting user test.
-- NEXT: Phase 7, QA (workflows, permissions, auth, data isolation, errors, screen sizes).
+- Phase 7 automated QA DONE (2026-12-04): npm test (40, packages/shared/test), test:rls 34/34, audit clean, CWS permission/policy check (docs/qa.md). Manual checklist in docs/qa.md awaiting the user. Phase 8 to-dos listed in docs/qa.md.
+- NEXT: user runs the docs/qa.md manual checklist; then Phase 8 release prep.

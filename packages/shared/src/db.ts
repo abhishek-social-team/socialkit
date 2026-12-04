@@ -95,7 +95,7 @@ export function friendlyDbError(error: { code?: string; message?: string } | nul
   if (error.code === '23505') return 'You already have a client with that name.'
   if (error.code === '23503') return 'That client no longer exists. Refresh and try again.'
   if (error.code === '23514') return 'Some details are too long or not valid. Please check and try again.'
-  if (error.code === 'PGRST301' || error.code === '42501') return 'Your session has expired. Please sign in again.'
+  if (error.code === 'PGRST301' || error.code === 'PGRST303' || error.code === '42501' || /jwt expired/i.test(error.message ?? '')) return 'Your session has expired. Please sign in again.'
   if (/fetch|network/i.test(error.message ?? '')) return "Can't reach the server. Check your internet connection."
   return error.message || 'Something went wrong. Please try again.'
 }
