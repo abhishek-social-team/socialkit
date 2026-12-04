@@ -1,4 +1,4 @@
-import type { ReferenceType } from './constants.ts'
+import type { Platform, PostFormat, ReferenceType } from './constants.ts'
 
 export type Client = {
   id: string
@@ -17,8 +17,12 @@ export type Reference = {
   type: ReferenceType
   tags: string[] // stored lowercase, without '#'
   why: string // "Why are you saving this?" (also serves as notes)
-  selectedText: string
+  selectedText: string // highlighted text, or the post's text for social posts
   author: string
+  // Social posts only (empty for articles and other pages):
+  platform: Platform | ''
+  account: string // page or person who posted, e.g. "@nasscom"
+  postFormat: PostFormat | ''
   screenshotUrl: string | null
   source: 'extension' | 'manual'
   createdAt: string // ISO date

@@ -1,7 +1,19 @@
 import { useState } from 'react'
 import type { ChangeEvent, FormEvent } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
-import { DEFAULT_REFERENCE_TYPE, formatTags, isReferenceType, normalizeUrl, parseTags, safeUrl } from '@socialkit/shared'
+import {
+  DEFAULT_REFERENCE_TYPE,
+  PLATFORMS,
+  POST_FORMATS,
+  formatTags,
+  isPlatform,
+  isPostFormat,
+  isReferenceType,
+  normalizeUrl,
+  parseSocialUrl,
+  parseTags,
+  safeUrl,
+} from '@socialkit/shared'
 import type { ReferenceInput } from '@socialkit/shared'
 import { Button, EmptyState, Field, TypeOptions, buttonClass } from '@socialkit/ui'
 import { useData } from '../data/DataContext.ts'
@@ -15,6 +27,9 @@ type FormState = {
   why: string
   selectedText: string
   author: string
+  platform: string
+  account: string
+  postFormat: string
 }
 type FormErrors = Partial<Record<'title' | 'url' | 'clientId', string>>
 
@@ -35,6 +50,9 @@ export function ReferenceFormPage() {
     why: existing?.why ?? '',
     selectedText: existing?.selectedText ?? '',
     author: existing?.author ?? '',
+    platform: existing?.platform ?? '',
+    account: existing?.account ?? '',
+    postFormat: existing?.postFormat ?? '',
   }))
   const [errors, setErrors] = useState<FormErrors>({})
 
@@ -59,7 +77,20 @@ export function ReferenceFormPage() {
   const set = (key: keyof FormState) => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }))
 
-  const knownTags = [...new Set(references.flatMap((r) => r.tags))].sort().slice(0, 12)
+  // Pasting a social post link fills platform, account and format (if still empty).
+  const onUrlChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value
+    const social = parseSocialUrl(value)
+    setForm((f) => ({
+      ...f,
+      url: value,
+      platform: f.platform || social?.platform || '',
+      account: f.account || social?.account || '',
+      postFormat: f.postFormat || social?.format || '',
+    }))
+  }
+
+  const knownTags =[...new Set(references.flatMap((r) => r.tags))].sort().slice(0, 12)
 
   const onSubmit = (e: FormEvent) => {
     e.preventDefault()
@@ -81,6 +112,9 @@ export function ReferenceFormPage() {
       why: form.why.trim(),
       selectedText: form.selectedText.trim(),
       author: form.author.trim(),
+      platform: isPlatform(form.platform) ? form.platform : '',
+      account: isPlatform(form.platform) ? form.account.trim() : '',
+      postFormat: isPlatform(form.platform) && isPostFormat(form.postFormat) ? form.postFormat : '',
       screenshotUrl: existing?.screenshotUrl ?? null,
       source: existing?.source ?? 'manual',
     }
@@ -97,7 +131,7 @@ export function ReferenceFormPage() {
   return (
     <div className="page">
       <button type="button" className="back-link" onClick={() => navigate(-1)}>
-        â† Back
+        ← Back
       </button>
       <header className="page-header">
         <h1 className="page-title">{existing ? 'Edit reference' : 'New reference'}</h1>
@@ -109,7 +143,7 @@ export function ReferenceFormPage() {
             <input id="ref-title" className="sk-input" value={form.title} onChange={set('title')} aria-invalid={errors.title ? true : undefined} autoFocus={!existing} />
           </Field>
           <Field label="URL" htmlFor="ref-url" error={errors.url} hint="Optional. The page you want to come back to.">
-            <input id="ref-url" className="sk-input" inputMode="url" value={form.url} onChange={set('url')} placeholder="https://" aria-invalid={errors.url ? true : undefined} />
+            <input id="ref-url" className="sk-input" inputMode="url" value={form.url} onChange={onUrlChange} placeholder="https://" aria-invalid={errors.url ? true : undefined} />
           </Field>
           <div className="form-row">
             <Field label="Client" htmlFor="ref-client" error={errors.clientId}>
@@ -150,12 +184,40 @@ export function ReferenceFormPage() {
 
         <div className="form-side">
           <p className="section-label">Optional details</p>
-          <Field label="Selected text" htmlFor="ref-quote" hint="A quote or passage from the page.">
+          <Field label="Selected text" htmlFor="ref-quote" hint="A quote from the page, or the post's text.">
             <textarea id="ref-quote" className="sk-input" rows={4} value={form.selectedText} onChange={set('selectedText')} />
           </Field>
           <Field label="Author" htmlFor="ref-author">
             <input id="ref-author" className="sk-input" value={form.author} onChange={set('author')} placeholder="@handle or name" />
           </Field>
+          <p className="section-label">Social post</p>
+          <Field label="Platform" htmlFor="ref-platform" hint="Filled in automatically when you paste a post link.">
+            <select id="ref-platform" className="sk-input" value={form.platform} onChange={set('platform')}>
+              <option value="">Not a social post</option>
+              {PLATFORMS.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </Field>
+          {form.platform ? (
+            <>
+              <Field label="Posted by (page or person)" htmlFor="ref-account">
+                <input id="ref-account" className="sk-input" value={form.account} onChange={set('account')} placeholder="e.g. @nasscom" />
+              </Field>
+              <Field label="Post format" htmlFor="ref-format">
+                <select id="ref-format" className="sk-input" value={form.postFormat} onChange={set('postFormat')}>
+                  <option value="">Not set</option>
+                  {POST_FORMATS.map((f) => (
+                    <option key={f} value={f}>
+                      {f}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            </>
+          ) : null}
           <p className="muted small">Screenshot upload arrives with file storage in a later phase.</p>
         </div>
       </form>

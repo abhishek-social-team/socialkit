@@ -1,13 +1,14 @@
-import { safeUrl } from '@socialkit/shared'
+import { parseSocialUrl, safeUrl } from '@socialkit/shared'
 import type { PageDetails } from '@socialkit/shared'
 import { SAMPLE_PAGE } from '../config.ts'
 import { extractPage } from './extractPage.ts'
 
 // full:        title, link, highlighted text, author and keywords were read
 // basic:       only the title and link (Chrome blocked reading the page itself)
+// social:      a social platform: we never read these pages, only use the link
 // unsupported: not a normal web page (chrome:// pages, the Web Store, files)
 // preview:     running outside Chrome (npm run dev:extension), sample page shown
-export type CaptureStatus = 'full' | 'basic' | 'unsupported' | 'preview'
+export type CaptureStatus = 'full' | 'basic' | 'social' | 'unsupported' | 'preview'
 
 export type CapturedPage = PageDetails & { status: CaptureStatus }
 
@@ -25,6 +26,11 @@ export async function captureCurrentPage(): Promise<CapturedPage> {
   }
 
   const basic: CapturedPage = { ...EMPTY, title: tab.title ?? '', url, status: 'basic' }
+
+  // Social platforms: use only the link and tab title. Their terms forbid
+  // browser add-ons from scraping, and we never touch the user's session.
+  if (parseSocialUrl(url)) return { ...basic, status: 'social' }
+
   try {
     const [injection] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: extractPage })
     const page = injection?.result

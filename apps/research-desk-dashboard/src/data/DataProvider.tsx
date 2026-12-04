@@ -15,7 +15,11 @@ function loadData(): ResearchData {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw) as ResearchData
-      if (Array.isArray(parsed.clients) && Array.isArray(parsed.references)) return parsed
+      if (Array.isArray(parsed.clients) && Array.isArray(parsed.references)) {
+        // Items saved before social posts existed have no platform/account/format.
+        const references = parsed.references.map((r) => ({ ...r, platform: r.platform ?? '', account: r.account ?? '', postFormat: r.postFormat ?? '' }))
+        return { clients: parsed.clients, references }
+      }
     }
   } catch {
     // Broken or missing saved data: fall back to fresh sample data.

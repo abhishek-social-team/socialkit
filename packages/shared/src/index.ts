@@ -2,12 +2,16 @@
 
 export {
   DEFAULT_REFERENCE_TYPE,
+  PLATFORMS,
+  POST_FORMATS,
   PRODUCT_NAME,
   REFERENCE_TYPE_GROUPS,
   REFERENCE_TYPES,
+  isPlatform,
+  isPostFormat,
   isReferenceType,
 } from './constants.ts'
-export type { ReferenceType } from './constants.ts'
+export type { Platform, PostFormat, ReferenceType } from './constants.ts'
 export type { Client, ClientInput, Reference, ReferenceInput, ResearchData } from './types.ts'
 export {
   createId,
@@ -21,5 +25,7 @@ export {
 } from './utils.ts'
 export { suggestTags, suggestType } from './suggest.ts'
 export type { PageDetails } from './suggest.ts'
+export { parseSocialUrl } from './social.ts'
+export type { PreviewSource, SocialLink } from './social.ts'
 export { referencesToCsv, referencesToJson } from './export.ts'
 export { createSampleData } from './sample-data.ts'

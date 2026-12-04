@@ -57,7 +57,7 @@ export function ReferenceDetail({ reference: r, client, closeTo }: ReferenceDeta
 
       {r.selectedText ? (
         <section>
-          <h3 className="detail__label">Selected text</h3>
+          <h3 className="detail__label">{r.platform ? 'Post text' : 'Selected text'}</h3>
           <blockquote className="detail__quote">{r.selectedText}</blockquote>
         </section>
       ) : null}
@@ -69,6 +69,24 @@ export function ReferenceDetail({ reference: r, client, closeTo }: ReferenceDeta
           <>
             <dt>Tags</dt>
             <dd>{formatTags(r.tags)}</dd>
+          </>
+        ) : null}
+        {r.platform ? (
+          <>
+            <dt>Platform</dt>
+            <dd>{r.platform}</dd>
+          </>
+        ) : null}
+        {r.account ? (
+          <>
+            <dt>Posted by</dt>
+            <dd>{r.account}</dd>
+          </>
+        ) : null}
+        {r.postFormat ? (
+          <>
+            <dt>Format</dt>
+            <dd>{r.postFormat}</dd>
           </>
         ) : null}
         {r.author ? (

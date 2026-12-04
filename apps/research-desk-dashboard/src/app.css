@@ -167,3 +167,4 @@
   .page, .library__main { padding: 20px var(--sk-space-4) 40px; }
   .form-side { padding-left: 0; border-left: 0; }
 }
+.ref-row__social { color: var(--sk-text-secondary); font-weight: 500; }

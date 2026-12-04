@@ -1,5 +1,5 @@
 import { Link, Navigate, useParams, useSearchParams } from 'react-router'
-import { domainFromUrl, formatDate, formatTags } from '@socialkit/shared'
+import { PLATFORMS, domainFromUrl, formatDate, formatTags } from '@socialkit/shared'
 import { Button, EmptyState, TypeBadge, TypeOptions, buttonClass } from '@socialkit/ui'
 import { useData } from '../data/DataContext.ts'
 import { ReferenceDetail } from '../components/ReferenceDetail.tsx'
@@ -7,7 +7,7 @@ import { Welcome } from '../components/Welcome.tsx'
 
 // The library: all references, or one client's references (/client/:clientId).
 // Search, filters, sort and the open reference live in the address bar
-// (?q=â€¦&type=â€¦&tag=â€¦&sort=â€¦&ref=â€¦) so the back button and bookmarks work.
+// (?q=…&type=…&tag=…&sort=…&ref=…) so the back button and bookmarks work.
 export function LibraryPage() {
   const { clientId } = useParams()
   const { clients, references } = useData()
@@ -20,6 +20,7 @@ export function LibraryPage() {
   const q = params.get('q') ?? ''
   const typeFilter = params.get('type') ?? ''
   const tagFilter = params.get('tag') ?? ''
+  const platformFilter = params.get('platform') ?? ''
   const clientFilter = client ? client.id : (params.get('client') ?? '')
   const sort = params.get('sort') === 'oldest' ? 'oldest' : 'newest'
   const selectedId = params.get('ref')
@@ -43,20 +44,22 @@ export function LibraryPage() {
   const visible = inScope
     .filter((r) => !typeFilter || r.type === typeFilter)
     .filter((r) => !tagFilter || r.tags.includes(tagFilter))
+    .filter((r) => !platformFilter || r.platform === platformFilter)
     .filter(
       (r) =>
         !needle ||
-        [r.title, r.why, r.selectedText, r.author, domainFromUrl(r.url), clientName.get(r.clientId) ?? '', ...r.tags].some(
+        [r.title, r.why, r.selectedText, r.author, r.account, r.platform, domainFromUrl(r.url), clientName.get(r.clientId) ?? '', ...r.tags].some(
           (text) => text.toLowerCase().includes(needle),
         ),
     )
     .sort((a, b) => (sort === 'newest' ? b.createdAt.localeCompare(a.createdAt) : a.createdAt.localeCompare(b.createdAt)))
   const allTags = [...new Set(inScope.flatMap((r) => r.tags))].sort()
+  const usedPlatforms = PLATFORMS.filter((p) => inScope.some((r) => r.platform === p))
   const selected = selectedId ? references.find((r) => r.id === selectedId) : undefined
 
   const title = client ? client.name : 'All references'
   const subtitle = client
-    ? `${inScope.length} saved${client.industry ? ` Â· ${client.industry}` : ''}`
+    ? `${inScope.length} saved${client.industry ? ` · ${client.industry}` : ''}`
     : `${references.length} saved across ${clients.length} ${clients.length === 1 ? 'client' : 'clients'}`
 
   return (
@@ -89,7 +92,7 @@ export function LibraryPage() {
             id="library-search"
             type="search"
             className="sk-input toolbar__search"
-            placeholder="Search titles, notes, tagsâ€¦"
+            placeholder="Search titles, notes, tags…"
             value={q}
             onChange={(e) => update('q', e.target.value)}
           />
@@ -115,6 +118,16 @@ export function LibraryPage() {
               </option>
             ))}
           </select>
+          {usedPlatforms.length > 0 || platformFilter ? (
+            <select aria-label="Filter by platform" className="sk-input toolbar__select" value={platformFilter} onChange={(e) => update('platform', e.target.value)}>
+              <option value="">All platforms</option>
+              {usedPlatforms.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          ) : null}
           <select aria-label="Sort" className="sk-input toolbar__select" value={sort} onChange={(e) => update('sort', e.target.value === 'oldest' ? 'oldest' : '')}>
             <option value="newest">Newest first</option>
             <option value="oldest">Oldest first</option>
@@ -155,7 +168,11 @@ export function LibraryPage() {
                       </time>
                     </div>
                     <div className="ref-row__meta">
-                      {domain ? <span>{domain}</span> : null}
+                      {r.platform ? (
+                        <span className="ref-row__social">{[r.platform, r.account, r.postFormat].filter(Boolean).join(' · ')}</span>
+                      ) : domain ? (
+                        <span>{domain}</span>
+                      ) : null}
                       {client ? null : <span>{clientName.get(r.clientId)}</span>}
                       <TypeBadge type={r.type} />
                       {r.tags.length > 0 ? <span className="ref-row__tags">{formatTags(r.tags)}</span> : null}

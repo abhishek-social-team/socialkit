@@ -39,6 +39,33 @@ export const REFERENCE_TYPES: readonly ReferenceType[] = REFERENCE_TYPE_GROUPS.f
 
 export const DEFAULT_REFERENCE_TYPE: ReferenceType = 'Competitor post'
 
+// Social platforms recognised from a pasted post link.
+export const PLATFORMS = ['LinkedIn', 'X', 'Instagram', 'Facebook', 'TikTok', 'YouTube', 'Threads'] as const
+export type Platform = (typeof PLATFORMS)[number]
+
+// The format of a social post, picked with one tap in the popup.
+export const POST_FORMATS = [
+  'Video',
+  'Carousel',
+  'Static image',
+  'Poll',
+  'Text only',
+  'Document',
+  'Reel / Short',
+  'Thread',
+  'Live',
+  'Article',
+] as const
+export type PostFormat = (typeof POST_FORMATS)[number]
+
+export function isPlatform(value: string): value is Platform {
+  return (PLATFORMS as readonly string[]).includes(value)
+}
+
+export function isPostFormat(value: string): value is PostFormat {
+  return (POST_FORMATS as readonly string[]).includes(value)
+}
+
 export function isReferenceType(value: string): value is ReferenceType {
   return (REFERENCE_TYPES as readonly string[]).includes(value)
 }

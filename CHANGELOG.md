@@ -38,3 +38,7 @@
 - Clear messages when a page can't be read (Chrome pages, Web Store) or only partly read.
 - Extension permissions added: `activeTab` and `scripting` (both pre-approved in the project brief). The page is only read after the user clicks the icon.
 - Tags with spaces are now saved with hyphens (for example "cloud computing" → #cloud-computing).
+- Popup has two modes: "This page" (now shows the full, editable URL) and "Paste a post link" for social posts. Platform, account and format are worked out from the link; YouTube and X add title, account and thumbnail from their official public preview services. One-tap post format chips. No new Chrome permissions were needed (those services allow extensions to ask them directly).
+- The extension never reads LinkedIn, X, Instagram or other social pages, and never uses the logged-in session. On a social post it switches to post mode with the link filled in.
+- New reference fields: platform, account, post format. Shown in the dashboard (rows, detail, edit form, platform filter) and in the CSV export.
+- Fixed garbled characters (for example "Â·") in two dashboard files, caused by a Windows PowerShell text-encoding problem in an earlier change.
