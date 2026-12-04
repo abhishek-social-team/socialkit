@@ -5,6 +5,7 @@ import { domainFromUrl, formatDate, formatTags, safeUrl } from '@socialkit/share
 import type { Client, Reference } from '@socialkit/shared'
 import { Button, ConfirmDialog, TypeBadge, buttonClass } from '@socialkit/ui'
 import { useData } from '../data/DataContext.ts'
+import { Screenshot } from './Screenshot.tsx'
 
 type ReferenceDetailProps = {
   reference: Reference
@@ -17,7 +18,6 @@ export function ReferenceDetail({ reference: r, client, closeTo }: ReferenceDeta
   const navigate = useNavigate()
   const [confirming, setConfirming] = useState(false)
   const url = safeUrl(r.url)
-  const screenshot = r.screenshotUrl ? safeUrl(r.screenshotUrl) : null
 
   return (
     <aside className="detail" aria-labelledby="detail-title">
@@ -62,7 +62,7 @@ export function ReferenceDetail({ reference: r, client, closeTo }: ReferenceDeta
         </section>
       ) : null}
 
-      {screenshot ? <img className="detail__shot" src={screenshot} alt={`Screenshot of ${r.title}`} /> : null}
+      {r.screenshotPath ? <Screenshot key={r.screenshotPath} path={r.screenshotPath} title={r.title} /> : null}
 
       <dl className="detail__meta">
         {r.tags.length > 0 ? (

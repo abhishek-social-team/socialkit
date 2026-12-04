@@ -23,7 +23,7 @@ export type Reference = {
   platform: Platform | ''
   account: string // page or person who posted, e.g. "@nasscom"
   postFormat: PostFormat | ''
-  screenshotUrl: string | null
+  screenshotPath: string | null // location in the private "screenshots" storage bucket
   source: 'extension' | 'manual'
   createdAt: string // ISO date
 }

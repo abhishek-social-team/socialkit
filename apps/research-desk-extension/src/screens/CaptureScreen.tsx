@@ -22,6 +22,7 @@ import type { CapturedPage } from '../capture/capturePage.ts'
 import { fetchPostPreview } from '../capture/postPreview.ts'
 import { captureScreenshot } from '../capture/screenshot.ts'
 import type { ScreenshotResult } from '../capture/screenshot.ts'
+import { removeScreenshot, uploadScreenshot } from '../capture/uploadScreenshot.ts'
 import { loadClients, loadRecentTags } from '../clients.ts'
 import { DASHBOARD_URL } from '../config.ts'
 import { supabase } from '../lib/supabase.ts'
@@ -220,7 +221,7 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
           platform: '',
           account: '',
           postFormat: '',
-          screenshotUrl: null,
+          screenshotPath: null,
           source: 'extension',
         }
       }
@@ -239,7 +240,7 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
           platform: link?.platform ?? '',
           account: account.trim(),
           postFormat: format,
-          screenshotUrl: null,
+          screenshotPath: null,
           source: 'extension',
         }
       }
@@ -248,14 +249,27 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
     setErrors(next)
     if (!client || !reference || Object.keys(next).length > 0) return
     void setSetting(SETTINGS.lastClient, client.id)
-    const input: ReferenceInput = { ...reference, clientId: client.id }
-
-    // Save to your account. (Phase 6: upload the screenshot too.)
     setSaving(true)
     setSaveError(null)
+
+    // 1. Upload the screenshot (if you ticked it) to your private folder.
+    let screenshotPath: string | null = null
+    if (canScreenshot && screenshot && screenshot !== 'loading' && screenshot.ok) {
+      const uploaded = await uploadScreenshot(screenshot.dataUrl)
+      if ('error' in uploaded) {
+        setSaving(false)
+        setSaveError(`${uploaded.error} Untick the screenshot to save without it.`)
+        return
+      }
+      screenshotPath = uploaded.path
+    }
+
+    // 2. Save the reference to your account.
+    const input: ReferenceInput = { ...reference, clientId: client.id, screenshotPath }
     const { data, error } = await supabase.from(TABLES.references).insert(referenceToRow(input)).select('id').single()
     setSaving(false)
     if (error || !data) {
+      if (screenshotPath) void removeScreenshot(screenshotPath) // don't leave an orphan file
       setSaveError(friendlyDbError(error))
       return
     }
@@ -389,7 +403,7 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
               <div className="popup__shot-preview">
                 <img src={screenshot.dataUrl} alt="Screenshot of the visible page" />
                 <p className="popup__text">
-                  {Math.max(1, Math.round(screenshot.bytes / 1024))} KB. Preview only: screenshots are stored once file storage is connected (Phase 6).
+                  {Math.max(1, Math.round(screenshot.bytes / 1024))} KB. Saved privately with this reference.
                 </p>
               </div>
             ) : null}

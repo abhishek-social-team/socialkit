@@ -1,6 +1,7 @@
 // Privacy test (Row Level Security): creates two throwaway accounts and checks
 // that neither can see, change or delete the other's data.
 // Run from the socialkit folder:  npm run test:rls
+// Covers the database tables and the private "screenshots" storage bucket.
 // Needs "Confirm email" switched off in Supabase (Authentication > Sign In / Providers).
 // Leaves two empty test accounts behind: delete them in Supabase > Authentication > Users.
 import { readFileSync } from 'node:fs'
@@ -84,6 +85,49 @@ check("deleting the client also deleted its reference", gone.json.length === 0, 
 
 const anonR = await fetch(`${U}/rest/v1/research_references?select=*`, { headers: { apikey: K } })
 check('signed-out visitors are refused', anonR.status === 401 || anonR.status === 403, anonR.status)
+
+// --- Screenshots (private storage bucket) ---
+const storage = (token) => async (method, path, body, type) => {
+  const headers = { apikey: K, authorization: `Bearer ${token}` }
+  if (type) headers['content-type'] = type
+  const r = await fetch(`${U}/storage/v1/${path}`, { method, headers, body })
+  const text = await r.text()
+  let json; try { json = JSON.parse(text) } catch { json = text }
+  return { status: r.status, json }
+}
+const sa = storage(A.token), sb = storage(B.token)
+const jpeg = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 74, 70, 73, 70, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0, 0xff, 0xd9])
+const aFile = `${A.id}/${crypto.randomUUID()}.jpg`
+const up = await sa('POST', `object/screenshots/${aFile}`, jpeg, 'image/jpeg')
+check('A can upload a screenshot to its own folder', up.status === 200, up)
+const aRead = await sa('GET', `object/authenticated/screenshots/${aFile}`)
+check('A can view its own screenshot', aRead.status === 200, aRead.status)
+const bRead = await sb('GET', `object/authenticated/screenshots/${aFile}`)
+check("B cannot view A's screenshot", bRead.status >= 400, bRead.status)
+const bSign = await sb('POST', `object/sign/screenshots/${aFile}`, JSON.stringify({ expiresIn: 60 }), 'application/json')
+check("B cannot make a link to A's screenshot", bSign.status >= 400, bSign)
+const bList = await sb('POST', 'object/list/screenshots', JSON.stringify({ prefix: A.id, limit: 100 }), 'application/json')
+check("B cannot list A's screenshots", bList.status === 200 && Array.isArray(bList.json) && bList.json.length === 0, bList)
+const bOverwrite = await sb('PUT', `object/screenshots/${aFile}`, jpeg, 'image/jpeg')
+check("B cannot overwrite A's screenshot", bOverwrite.status >= 400, bOverwrite)
+const bPlant = await sb('POST', `object/screenshots/${A.id}/${crypto.randomUUID()}.jpg`, jpeg, 'image/jpeg')
+check("B cannot put a file in A's folder", bPlant.status >= 400, bPlant)
+const bRemove = await sb('DELETE', 'object/screenshots', JSON.stringify({ prefixes: [aFile] }), 'application/json')
+const stillThere = await sa('GET', `object/authenticated/screenshots/${aFile}`)
+check("B cannot delete A's screenshot", stillThere.status === 200, { bRemove, still: stillThere.status })
+const anonRead = await fetch(`${U}/storage/v1/object/public/screenshots/${aFile}`, { headers: { apikey: K } })
+check('signed-out visitors cannot view screenshots', anonRead.status >= 400, anonRead.status)
+const wrongType = await sa('POST', `object/screenshots/${A.id}/${crypto.randomUUID()}.jpg`, 'not an image', 'text/plain')
+check('only images are accepted', wrongType.status >= 400, wrongType)
+const bigFile = await sa('POST', `object/screenshots/${A.id}/${crypto.randomUUID()}.jpg`, new Uint8Array(5 * 1024 * 1024 + 10), 'image/jpeg')
+check('files over 5 MB are refused', bigFile.status >= 400, bigFile.status)
+const aClient2 = (await a('GET', 'clients?select=id&limit=1')).json[0]
+const otherPath = await a('POST', 'research_references', { client_id: aClient2.id, title: 'x', url: 'https://example.com', type: 'Other', screenshot_path: `${B.id}/${crypto.randomUUID()}.jpg` })
+check("A cannot point a reference at B's folder", otherPath.status >= 400, otherPath)
+const aRemove = await sa('DELETE', 'object/screenshots', JSON.stringify({ prefixes: [aFile] }), 'application/json')
+// (Checked via the folder listing: a direct download can be served from the CDN cache for a few seconds.)
+const aList = await sa('POST', 'object/list/screenshots', JSON.stringify({ prefix: A.id, limit: 100 }), 'application/json')
+check('A can delete its own screenshot', aRemove.status === 200 && Array.isArray(aList.json) && aList.json.length === 0, { aRemove, aList })
 
 // Tidy up: remove the test accounts' data (accounts themselves need the Supabase dashboard).
 for (const t of [a, b]) { await t('DELETE', 'clients?name=neq.__none__') }

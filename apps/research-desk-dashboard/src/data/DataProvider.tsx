@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 import {
+  SCREENSHOT_BUCKET,
   STARTING_CLIENT_NAMES,
   TABLES,
   clientFromRow,
@@ -30,6 +31,15 @@ async function loadAllReferences(): Promise<{ rows: ReferenceRow[]; error: { cod
     if (error) return { rows, error }
     rows.push(...(data as ReferenceRow[]))
     if (data.length < PAGE_SIZE) return { rows, error: null }
+  }
+}
+
+// Deletes screenshot files from the private bucket (after their references are
+// deleted). Best effort: a failure here never blocks the delete itself.
+async function removeScreenshots(paths: Array<string | null>): Promise<void> {
+  const files = paths.filter((p): p is string => Boolean(p))
+  for (let i = 0; i < files.length; i += 100) {
+    await supabase.storage.from(SCREENSHOT_BUCKET).remove(files.slice(i, i + 100))
   }
 }
 
@@ -100,8 +110,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
       // The database also deletes the client's references (on delete cascade).
       deleteClient: async (id) => {
+        const shots = references.filter((r) => r.clientId === id).map((r) => r.screenshotPath)
         const { error: e } = await supabase.from(TABLES.clients).delete().eq('id', id)
         if (e) return fail(e) ?? false
+        void removeScreenshots(shots)
         setClients((list) => list.filter((c) => c.id !== id))
         setReferences((list) => list.filter((r) => r.clientId !== id))
         return true
@@ -124,8 +136,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
       },
 
       deleteReference: async (id) => {
+        const shot = references.find((r) => r.id === id)?.screenshotPath ?? null
         const { error: e } = await supabase.from(TABLES.references).delete().eq('id', id)
         if (e) return fail(e) ?? false
+        void removeScreenshots([shot])
         setReferences((list) => list.filter((r) => r.id !== id))
         return true
       },
@@ -146,8 +160,10 @@ export function DataProvider({ children }: { children: ReactNode }) {
 
       clearAllData: async () => {
         if (!userId) return false
+        const shots = references.map((r) => r.screenshotPath)
         const { error: e } = await supabase.from(TABLES.clients).delete().eq('user_id', userId)
         if (e) return fail(e) ?? false
+        void removeScreenshots(shots)
         setClients([])
         setReferences([])
         return true

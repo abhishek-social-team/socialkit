@@ -4,6 +4,7 @@ import { isPlatform, isPostFormat, isReferenceType } from './constants.ts'
 import type { Client, ClientInput, Reference, ReferenceInput } from './types.ts'
 
 export const TABLES = { clients: 'clients', references: 'research_references' } as const
+export const SCREENSHOT_BUCKET = 'screenshots'
 
 export type ClientRow = {
   id: string
@@ -29,7 +30,7 @@ export type ReferenceRow = {
   platform: string
   account: string
   post_format: string
-  screenshot_url: string | null
+  screenshot_path: string | null
   source: string
   created_at: string
 }
@@ -64,7 +65,7 @@ export function referenceFromRow(row: ReferenceRow): Reference {
     platform: isPlatform(row.platform) ? row.platform : '',
     account: row.account,
     postFormat: isPostFormat(row.post_format) ? row.post_format : '',
-    screenshotUrl: row.screenshot_url,
+    screenshotPath: row.screenshot_path,
     source: row.source === 'extension' ? 'extension' : 'manual',
     createdAt: row.created_at,
   }
@@ -83,7 +84,7 @@ export function referenceToRow(input: ReferenceInput) {
     platform: input.platform,
     account: input.account,
     post_format: input.postFormat,
-    screenshot_url: input.screenshotUrl,
+    screenshot_path: input.screenshotPath,
     source: input.source,
   }
 }

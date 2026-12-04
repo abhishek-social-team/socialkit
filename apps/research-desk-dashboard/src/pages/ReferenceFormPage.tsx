@@ -117,7 +117,7 @@ export function ReferenceFormPage() {
       platform: isPlatform(form.platform) ? form.platform : '',
       account: isPlatform(form.platform) ? form.account.trim() : '',
       postFormat: isPlatform(form.platform) && isPostFormat(form.postFormat) ? form.postFormat : '',
-      screenshotUrl: existing?.screenshotUrl ?? null,
+      screenshotPath: existing?.screenshotPath ?? null,
       source: existing?.source ?? 'manual',
     }
     setSaving(true)
