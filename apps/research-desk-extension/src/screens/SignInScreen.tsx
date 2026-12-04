@@ -59,6 +59,11 @@ export function SignInScreen({ onSignedIn }: { onSignedIn: () => void }) {
           Create one on the dashboard ↗
         </a>
       </p>
+      <p className="popup__preview-note">
+        <a href={`${DASHBOARD_URL}/privacy`} target="_blank" rel="noopener noreferrer">
+          Privacy policy
+        </a>
+      </p>
     </form>
   )
 }

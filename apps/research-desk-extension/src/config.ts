@@ -1,6 +1,7 @@
-// Where "View in dashboard" and "Create account" links go.
-// Local development address for now; the real address is set before release.
-export const DASHBOARD_URL = 'http://localhost:5173'
+// Where "View in dashboard", "Create account" and "Privacy policy" links go.
+// Set VITE_DASHBOARD_URL in .env to the hosted dashboard (Cloudflare Pages) before
+// building a release; otherwise the local development address is used.
+export const DASHBOARD_URL = ((import.meta.env.VITE_DASHBOARD_URL as string | undefined) || 'http://localhost:5173').replace(/\/+$/, '')
 
 // Used only when the popup runs outside Chrome (npm run dev:extension preview),
 // where it cannot read a real tab.

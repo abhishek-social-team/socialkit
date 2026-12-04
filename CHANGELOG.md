@@ -83,3 +83,10 @@
 - Fixed: full JSON backup now keeps clients that have no references; expired sessions show "Please sign in again".
 - Results, a 10-minute manual checklist and the release to-do list (privacy policy, store disclosure, icons, dashboard hosting, email + password reset, Supabase settings) are in docs/qa.md.
 
+## 2026-12-04: Phase 8, release preparation (in progress)
+- Extension icons (16/32/48/128 px): white Ethinos "e" on a black tile, cut from the high-resolution logo.
+- Decisions (user): Chrome Web Store, Unlisted, for the Ethinos team first (may open to other agencies later); dashboard on Cloudflare Pages; email sending skipped for now (password resets done in Supabase); Ethinos Digital Marketing as publisher.
+- Public privacy policy page at /privacy (linked from sign-in, Settings and the extension sign-in screen), covering what is stored, what the extension reads and when, who data is shared with, deletion, and the Chrome Web Store Limited Use statement. Contact email still to be added.
+- Cloudflare Pages ready: `_redirects` for app addresses; docs/deploy.md. Extension links use VITE_DASHBOARD_URL from .env.
+- docs/store-listing.md (listing text, permission justifications, data disclosures), docs/install.md (team guide), `npm run package:extension` builds the store zip. Extension version 0.1.0.
+

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Social Research Desk",
-  "version": "0.0.1",
+  "version": "0.1.0",
   "description": "Save useful research to a client, add your observation and find it again later.",
   "icons": {
     "16": "icons/icon-16.png",

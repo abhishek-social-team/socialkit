@@ -14,3 +14,6 @@ build/
 *.log
 .DS_Store
 Thumbs.db
+
+# Chrome Web Store upload package
+*.zip

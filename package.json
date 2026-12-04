@@ -24,6 +24,7 @@
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test:rls": "node supabase/tests/rls-check.mjs",
-    "test": "node --test packages/shared/test/"
+    "test": "node --test packages/shared/test/",
+    "package:extension": "npm run build:extension && node scripts/package-extension.mjs"
   }
 }

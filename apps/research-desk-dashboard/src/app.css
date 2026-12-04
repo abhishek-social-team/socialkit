@@ -198,3 +198,16 @@
 .form-notice { padding: 8px 12px; border-radius: var(--sk-radius); background: var(--sk-teal-soft); color: var(--sk-text); font-size: var(--sk-text-sm); }
 
 .detail__shot--placeholder { display: grid; place-items: center; min-height: 120px; color: var(--sk-text-muted); font-size: var(--sk-text-sm); background: var(--sk-bg-subtle); }
+
+/* Privacy policy (public page) */
+.legal { min-height: 100vh; background: var(--sk-bg-subtle); }
+.legal__header { display: flex; justify-content: center; padding: 32px 20px 0; }
+.legal__header .auth__brand { text-decoration: none; }
+.legal__body { max-width: 720px; margin: 24px auto 64px; padding: 32px 36px; background: var(--sk-bg); border: 1px solid var(--sk-border); border-radius: var(--sk-radius-lg); line-height: 1.65; }
+.legal__body h1 { font-size: var(--sk-text-2xl); font-weight: 700; }
+.legal__body h2 { margin-top: 28px; font-size: var(--sk-text-lg); font-weight: 600; }
+.legal__body p, .legal__body ul { margin: 10px 0 0; }
+.legal__body ul { padding-left: 20px; }
+.legal__body li + li { margin-top: 6px; }
+.legal__body a { color: var(--sk-brand-blue); }
+@media (max-width: 760px) { .legal__body { margin: 16px 12px 40px; padding: 22px 20px; } }

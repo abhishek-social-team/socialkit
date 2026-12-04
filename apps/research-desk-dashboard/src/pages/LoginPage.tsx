@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Navigate, useLocation } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { Button, Field } from '@socialkit/ui'
 import { useAuth } from '../auth/AuthContext.ts'
 import { BrandLogo } from '../components/BrandLogo.tsx'
@@ -105,7 +105,7 @@ export function LoginPage() {
           {busy ? 'Please wait…' : mode === 'signin' ? 'Sign in' : 'Create account'}
         </Button>
       </form>
-      <p className="auth__note">Your research is private to your account. Use the same email and password in the Chrome extension.</p>
+      <p className="auth__note">Your research is private to your account. Use the same email and password in the Chrome extension. <Link to="/privacy">Privacy policy</Link></p>
     </div>
   )
 }

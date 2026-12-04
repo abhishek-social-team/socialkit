@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { referencesToCsv, referencesToJson } from '@socialkit/shared'
 import { Button, ConfirmDialog, Field } from '@socialkit/ui'
 import { useAuth } from '../auth/AuthContext.ts'
@@ -96,7 +96,9 @@ export function SettingsPage() {
           We store only what you choose to save: your clients, your references (title, link, selected text, notes and tags) and any screenshots you
           attach. We never read your browsing history, cookies or social media accounts.
         </p>
-        <p className="muted small">The full privacy policy will be published before the public release.</p>
+        <p className="muted small">
+          Read the full <Link to="/privacy">privacy policy</Link>.
+        </p>
       </section>
 
       <section className="settings-section" aria-labelledby="manage-title">
