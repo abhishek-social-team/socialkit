@@ -64,8 +64,10 @@ After each milestone: tell the user what should happen, what they should see, ho
 ## Current status (2026-12-04)
 - Phase 1 in progress. Git repo on branch `main` at C:\dev\socialkit. README, MIT LICENSE, .gitignore, CHANGELOG.md and CLAUDE.md committed.
 - Public GitHub repo: https://github.com/abhishek-social-team/socialkit (remote `origin`, `main` pushed). GitHub CLI (`gh`) is NOT installed; Git Credential Manager handles login (first push was done by the user in VS Code terminal).
-- Root package.json with npm workspaces (`apps/*`, `packages/*`) and package-lock.json committed; `npm install` runs clean (0 workspaces until apps are scaffolded).
+- Root package.json with npm workspaces (`apps/*`, `packages/*`). Four workspaces scaffolded: `@socialkit/research-desk-dashboard`, `@socialkit/research-desk-extension`, `@socialkit/shared`, `@socialkit/ui`. Stack: React 19, TypeScript 7, Vite 8, oxlint. Shared packages export TypeScript source directly (`exports: ./src/index.ts`); no separate build step.
+- Root commands: `npm run dev:dashboard` (http://localhost:5173), `npm run dev:extension` (popup preview at http://localhost:5174), `npm run build:extension` (loadable extension in apps/research-desk-extension/dist), plus `build`, `lint`, `typecheck` across all workspaces. All pass.
+- Extension manifest (apps/research-desk-extension/public/manifest.json): MV3, toolbar popup `index.html`, no permissions yet.
 - Empty planned folders (apps/, packages/, supabase/, docs/) are created and committed with .gitkeep files.
 - Git identity (global): name `dumpxd`, email `282175589+abhishek-social-team@users.noreply.github.com` (GitHub no-reply, so the real email stays private). GitHub username: `abhishek-social-team`.
 - Windows quirks already solved: PowerShell execution policy set to RemoteSigned for CurrentUser; Git needed PATH fix.
-- NEXT: (1) scaffold React + TypeScript + Vite apps (dashboard, extension) and packages (ui, shared); confirm they run locally; (2) present wireframes and navigation for approval before building screens.
+- NEXT: (1) user confirms the dashboard opens in their browser and the extension loads in Chrome (Load unpacked from dist); then Phase 1 is complete; (2) Phase 2: present wireframes and navigation for approval before building screens.

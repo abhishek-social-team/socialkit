@@ -17,6 +17,9 @@
     "node": ">=20"
   },
   "scripts": {
+    "dev:dashboard": "npm run dev -w @socialkit/research-desk-dashboard",
+    "dev:extension": "npm run dev -w @socialkit/research-desk-extension",
+    "build:extension": "npm run build -w @socialkit/research-desk-extension",
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present"
