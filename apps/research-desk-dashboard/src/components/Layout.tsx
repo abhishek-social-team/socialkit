@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet } from 'react-router'
-import { Logo, buttonClass } from '@socialkit/ui'
+import { buttonClass } from '@socialkit/ui'
 import { useData } from '../data/DataContext.ts'
+import { BrandLogo } from './BrandLogo.tsx'
 
 export function Layout() {
   return (
@@ -22,7 +23,7 @@ function Sidebar() {
   return (
     <aside className="sidebar" aria-label="Sidebar">
       <Link to="/" className="sidebar__brand">
-        <Logo />
+        <BrandLogo />
       </Link>
       <Link to="/new" className={buttonClass('primary')}>
         + New reference

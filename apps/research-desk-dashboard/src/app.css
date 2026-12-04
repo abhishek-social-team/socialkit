@@ -169,8 +169,8 @@
 }
 .ref-row__social { color: var(--sk-text-secondary); font-weight: 500; }
 
-/* Ethinos brand: navy sidebar */
-.sidebar { background: var(--sk-brand-navy); border-right-color: var(--sk-brand-navy); color: #fff; }
+/* Ethinos brand: black sidebar */
+.sidebar { background: var(--sk-brand-black); border-right-color: var(--sk-brand-black); color: #fff; }
 .sidebar .sk-logo { color: #fff; }
 .sidebar__heading, .sidebar__count, .sidebar__email, .sidebar__link--muted { color: rgb(255 255 255 / 0.62); }
 .sidebar__heading a:hover { color: #fff; }
@@ -181,3 +181,9 @@
 .sidebar__footer { border-top-color: rgb(255 255 255 / 0.14); }
 .sidebar .sk-btn--primary { background: var(--sk-brand-orange); color: #fff; }
 .sidebar .sk-btn--primary:hover { background: #e65c00; }
+
+/* Ethinos logo */
+.brand-logo { display: inline-flex; align-items: baseline; gap: 10px; }
+.brand-logo__img { display: block; width: 88px; height: auto; align-self: center; }
+.brand-logo__product { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: #fff; padding-left: 10px; border-left: 1px solid rgb(255 255 255 / 0.3); }
+.auth__brand { display: inline-flex; padding: 12px 18px; border-radius: var(--sk-radius-lg); background: var(--sk-brand-black); }

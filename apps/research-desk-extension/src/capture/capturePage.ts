@@ -44,6 +44,19 @@ async function readTab(tab: { id?: number; url?: string; title?: string; windowI
   }
 }
 
+// On a social feed: if the user has just copied a single post's link, use it.
+// Reads the clipboard once, when the popup opens; anything that is not a
+// social post link is ignored and never stored.
+async function copiedPostLink(): Promise<string | null> {
+  try {
+    const text = (await navigator.clipboard.readText()).trim()
+    if (text.length > 2000 || /s/.test(text)) return null
+    return parseSocialUrl(text)?.isPost ? text : null
+  } catch {
+    return null // clipboard empty, not text, or not allowed
+  }
+}
+
 export async function startCapture(): Promise<CaptureStart> {
   if (typeof chrome === 'undefined' || !chrome.tabs?.query) {
     return { page: { ...EMPTY, ...SAMPLE_PAGE, status: 'preview', windowId: null }, postUrl: null, postText: '' }
@@ -70,5 +83,6 @@ export async function startCapture(): Promise<CaptureStart> {
 
   // Only a single post's link is filled in, never a feed, profile or home page.
   if (page.status === 'social' && parseSocialUrl(page.url)?.isPost) return { page, postUrl: page.url, postText: selection }
+  if (page.status === 'social') return { page, postUrl: await copiedPostLink(), postText: selection }
   return { page, postUrl: null, postText: '' }
 }

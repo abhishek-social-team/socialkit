@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router'
-import { Button, Field, Logo } from '@socialkit/ui'
+import { Button, Field } from '@socialkit/ui'
+import { BrandLogo } from '../components/BrandLogo.tsx'
 
 // Preview only: the form checks its fields but does not create real accounts yet.
 // Supabase Auth is connected in Phase 4.
@@ -24,7 +25,9 @@ export function LoginPage() {
 
   return (
     <div className="auth">
-      <Logo />
+      <div className="auth__brand">
+        <BrandLogo />
+      </div>
       <form className="auth__card" onSubmit={onSubmit} noValidate>
         <div className="tabs" role="group" aria-label="Sign in or create account">
           <button type="button" aria-pressed={mode === 'signin'} onClick={() => setMode('signin')}>

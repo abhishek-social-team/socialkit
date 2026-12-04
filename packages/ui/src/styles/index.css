@@ -13,6 +13,7 @@
   --sk-text-2xl: 24px;
 
   /* Brand: Ethinos palette (from ethinos.com) */
+  --sk-brand-black: #000000;
   --sk-brand-blue: #0213a9;
   --sk-brand-navy: #000364;
   --sk-brand-teal: #49c1ba;
@@ -28,8 +29,8 @@
   --sk-bg-selected: #e7e9fa;
   --sk-border: #e3e5e8;
   --sk-border-strong: #d0d4d9;
-  --sk-primary: var(--sk-brand-blue);
-  --sk-primary-hover: var(--sk-brand-navy);
+  --sk-primary: #111111;
+  --sk-primary-hover: #333333;
   --sk-accent: var(--sk-brand-blue);
   --sk-accent-soft: #eceefc;
   --sk-teal-soft: #e6f6f5;
@@ -120,7 +121,7 @@ select.sk-input { padding-right: var(--sk-space-8); }
 
 /* Logo */
 .sk-logo { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; letter-spacing: -0.01em; }
-.sk-logo__mark { width: 22px; height: 22px; border-radius: 6px; background: linear-gradient(135deg, var(--sk-brand-blue), var(--sk-brand-navy)); display: grid; place-items: center; }
+.sk-logo__mark { width: 22px; height: 22px; border-radius: 6px; background: var(--sk-brand-black); display: grid; place-items: center; }
 .sk-logo__mark::after { content: ''; width: 8px; height: 8px; border-radius: 2px; background: var(--sk-brand-orange); }
 
 /* "Why are you saving this?" note: the product's key field */

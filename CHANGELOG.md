@@ -48,4 +48,7 @@
 - Social links: feeds, home pages and profiles (for example x.com/home) are no longer treated as posts. The popup only fills in a single post's link, shows how to copy a post link on that platform, and warns if a feed or profile link is pasted.
 - Popup tabs reordered: "Paste a post link" first, "This page" second. Articles still open on "This page" automatically.
 - Ethinos brand colours (deep blue #0213a9, navy #000364, teal #49c1ba, orange #ff6600, taken from ethinos.com): navy dashboard sidebar and popup header, blue buttons and links, orange "New reference" button and active-tab marker, teal accents.
+- Black is now the main theme colour (Ethinos black): black sidebar, popup header and buttons; blue, teal and orange stay as accents.
+- Dashboard shows the Ethinos logo (sidebar and sign-in page) and the Ethinos favicon. Committed to the public repo at the user's request.
+- Popup on a social feed: if you have just copied a single post's link, it is pasted and loaded automatically. Adds the `clipboardRead` permission (approved by the user 2026-12-04); the clipboard is read once when the popup opens on a social site, and only a social post link is used.
 - Fixed garbled characters (for example "Â·") in two dashboard files, caused by a Windows PowerShell text-encoding problem in an earlier change.
