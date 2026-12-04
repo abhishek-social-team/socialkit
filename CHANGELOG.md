@@ -70,3 +70,10 @@
   - The dashboard loads references in pages of 1,000, so it no longer stops at Supabase's 1,000-row limit.
   - Popup tag suggestions now prefer your own tags (from your 300 most recent references).
 
+## 2026-12-04: Phase 6, screenshot storage
+- Private Supabase Storage bucket `screenshots` (supabase/migrations/20261204010000_screenshots.sql): one folder per user, JPEG/PNG only, 5 MB max; storage rules let users touch only their own folder. References now store `screenshot_path` (renamed from screenshot_url), checked to point inside the owner's folder.
+- Extension: ticking "Attach a screenshot" uploads it on Save; if saving the reference fails, the uploaded file is removed.
+- Dashboard: the detail panel shows the screenshot (temporary signed link; click for full size). Deleting a reference, client or all data also deletes screenshot files.
+- Privacy test extended to 34 checks (13 for screenshots), all passing.
+- Export: CSV and JSON include every reference field; screenshot images are not included in exports (they are private files).
+
