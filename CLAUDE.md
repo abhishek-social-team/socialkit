@@ -73,4 +73,6 @@ After each milestone: tell the user what should happen, what they should see, ho
 - Phase 1: dashboard confirmed running by the user. Extension "Load unpacked" in Chrome NOT yet confirmed by the user.
 - Phase 2 started: wireframes (10 screens + shared sidebar) published as a private canvas: https://claude.ai/artifact/6ucw17fiZF99JyqHCKm6aC . Source files live in `.wireframes/` (excluded via .git/info/exclude, not committed).
 - Wireframes APPROVED 2026-12-04. Screens, navigation and decisions recorded in docs/wireframes.md. Key decisions: one note field ("Why are you saving this?" = notes); client is required on every reference (no "unassigned"); accounts are created on the dashboard only (popup = sign in only).
-- NEXT: build the approved screens in the dashboard and popup with sample data (no Supabase yet).
+- Dashboard screens BUILT with sample data (react-router v8; routes listed in apps/research-desk-dashboard/src/App.tsx). Data lives behind `useData()` (src/data/DataContext.ts), currently backed by localStorage via DataProvider; swap to Supabase in Phase 4. Typecheck, lint, build and shared-helper checks pass; routes serve. Visual check in a browser is still pending user confirmation (browser tools were off for Claude).
+- Deleting a client cascades to its references (shown in the confirmation). User has not explicitly approved this; flagged to them.
+- NEXT: user reviews the dashboard visually; then build the extension popup screens (sign in, review and save, saved) reusing @socialkit/ui.

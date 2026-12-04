@@ -20,3 +20,8 @@
 - Decision: one note field ("Why are you saving this?") instead of separate notes and observation fields.
 - Decision: every reference must belong to a client.
 - Decision: accounts are created on the dashboard; the extension popup only signs in.
+- Built the dashboard screens with sample data: library (search, filters by client/type/tag, sort), reference detail beside the list, add/edit reference, clients (add, edit, delete), settings with working CSV/JSON export, first-visit welcome, sign in (preview only).
+- Shared UI kit in `@socialkit/ui`: design tokens, Inter font bundled locally, buttons, fields, badge, empty state, confirmation dialog.
+- Shared logic in `@socialkit/shared`: data types, sample data, tag/URL helpers (non-web links such as `javascript:` are rejected), CSV export with spreadsheet-formula protection, JSON export.
+- Decision: deleting a client also deletes its references (a reference must always have a client). The confirmation dialog shows how many will be deleted.
+- Sample data is kept in the browser's localStorage until Supabase is connected (Phase 4).

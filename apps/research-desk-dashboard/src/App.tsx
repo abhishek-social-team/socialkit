@@ -1,12 +1,32 @@
-import { PRODUCT_NAME, REFERENCE_TYPES } from '@socialkit/shared'
-import { Placeholder } from '@socialkit/ui'
+import { Navigate, Route, Routes } from 'react-router'
+import { Layout } from './components/Layout.tsx'
+import { ClientsPage } from './pages/ClientsPage.tsx'
+import { LibraryPage } from './pages/LibraryPage.tsx'
+import { LoginPage } from './pages/LoginPage.tsx'
+import { ReferenceFormPage } from './pages/ReferenceFormPage.tsx'
+import { SettingsPage } from './pages/SettingsPage.tsx'
 
-// Temporary screen. Real dashboard screens come after wireframes are approved.
+// Page addresses (see docs/wireframes.md for the screens):
+//   /login                     sign in / create account
+//   /                          library: all references (?ref=id opens detail)
+//   /client/:clientId          library: one client's references
+//   /new                       new reference (?client=id preselects a client)
+//   /references/:refId/edit    edit a reference
+//   /clients                   manage clients (?add=1, ?edit=id)
+//   /settings                  account, export, data
 export default function App() {
   return (
-    <Placeholder
-      title={`${PRODUCT_NAME}: dashboard`}
-      subtitle={`Setup works. ${REFERENCE_TYPES.length} reference types loaded from the shared package.`}
-    />
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route element={<Layout />}>
+        <Route index element={<LibraryPage />} />
+        <Route path="client/:clientId" element={<LibraryPage />} />
+        <Route path="new" element={<ReferenceFormPage />} />
+        <Route path="references/:refId/edit" element={<ReferenceFormPage />} />
+        <Route path="clients" element={<ClientsPage />} />
+        <Route path="settings" element={<SettingsPage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+    </Routes>
   )
 }

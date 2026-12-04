@@ -1,16 +1,16 @@
-// Shared types and constants used by both the extension and the dashboard.
+// Shared types, constants and helpers used by both the extension and the dashboard.
 
-export const PRODUCT_NAME = 'Social Research Desk'
-
-// The reference types a user can pick when saving something (MVP feature E).
-export const REFERENCE_TYPES = [
-  'Competitor post',
-  'Article',
-  'Creative',
-  'Industry research',
-  'Campaign',
-  'Video',
-  'Other',
-] as const
-
-export type ReferenceType = (typeof REFERENCE_TYPES)[number]
+export { PRODUCT_NAME, REFERENCE_TYPES } from './constants.ts'
+export type { ReferenceType } from './constants.ts'
+export type { Client, ClientInput, Reference, ReferenceInput, ResearchData } from './types.ts'
+export {
+  createId,
+  domainFromUrl,
+  formatDate,
+  formatTags,
+  normalizeUrl,
+  parseTags,
+  safeUrl,
+} from './utils.ts'
+export { referencesToCsv, referencesToJson } from './export.ts'
+export { createSampleData } from './sample-data.ts'
