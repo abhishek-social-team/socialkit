@@ -1,6 +1,8 @@
 import { parseSocialUrl, safeUrl } from '@socialkit/shared'
 import type { PageDetails } from '@socialkit/shared'
 import { SAMPLE_PAGE } from '../config.ts'
+import { SETTINGS, getSetting } from '../storage.ts'
+import { readCopiedPostLink } from './clipboard.ts'
 import { takePendingCapture } from '../pending.ts'
 import { extractPage } from './extractPage.ts'
 
@@ -19,6 +21,7 @@ export type CaptureStart = {
   page: CapturedPage
   postUrl: string | null // set when the popup should open "Paste a post link" with this link
   postText: string
+  copiedPostUrl: string | null // a post link you just copied (offered on non-social pages)
 }
 
 const EMPTY: PageDetails = { title: '', url: '', selectedText: '', description: '', author: '', siteName: '', ogType: '', keywords: [] }
@@ -44,22 +47,9 @@ async function readTab(tab: { id?: number; url?: string; title?: string; windowI
   }
 }
 
-// On a social feed: if the user has just copied a single post's link, use it.
-// Reads the clipboard once, when the popup opens; anything that is not a
-// social post link is ignored and never stored.
-async function copiedPostLink(): Promise<string | null> {
-  try {
-    const text = (await navigator.clipboard.readText()).trim()
-    if (text.length > 2000 || /s/.test(text)) return null
-    return parseSocialUrl(text)?.isPost ? text : null
-  } catch {
-    return null // clipboard empty, not text, or not allowed
-  }
-}
-
 export async function startCapture(): Promise<CaptureStart> {
   if (typeof chrome === 'undefined' || !chrome.tabs?.query) {
-    return { page: { ...EMPTY, ...SAMPLE_PAGE, status: 'preview', windowId: null }, postUrl: null, postText: '' }
+    return { page: { ...EMPTY, ...SAMPLE_PAGE, status: 'preview', windowId: null }, postUrl: null, postText: '', copiedPostUrl: null }
   }
 
   const pending = await takePendingCapture()
@@ -67,10 +57,10 @@ export async function startCapture(): Promise<CaptureStart> {
   // Right-click "Save link to Research Desk"
   if (pending?.kind === 'link' && pending.linkUrl) {
     const page: CapturedPage = { ...EMPTY, url: pending.pageUrl, title: pending.pageTitle, status: 'social', windowId: pending.windowId }
-    if (parseSocialUrl(pending.linkUrl)) return { page, postUrl: pending.linkUrl, postText: '' }
+    if (parseSocialUrl(pending.linkUrl)) return { page, postUrl: pending.linkUrl, postText: '', copiedPostUrl: null }
     // An ordinary link (an article): open "This page" with that link filled in.
     const linkPage: CapturedPage = { ...EMPTY, url: safeUrl(pending.linkUrl) ?? '', status: 'link', windowId: null }
-    return { page: linkPage, postUrl: null, postText: '' }
+    return { page: linkPage, postUrl: null, postText: '', copiedPostUrl: null }
   }
 
   // Right-click "Save selection to Research Desk", or a normal toolbar click.
@@ -81,8 +71,15 @@ export async function startCapture(): Promise<CaptureStart> {
   const selection = pending?.selectionText ?? ''
   if (selection) page.selectedText = selection // Chrome's own copy of the highlighted text
 
-  // Only a single post's link is filled in, never a feed, profile or home page.
-  if (page.status === 'social' && parseSocialUrl(page.url)?.isPost) return { page, postUrl: page.url, postText: selection }
-  if (page.status === 'social') return { page, postUrl: await copiedPostLink(), postText: selection }
-  return { page, postUrl: null, postText: '' }
+  // A post link you just copied (skipped if it is the post you saved last).
+  const [copied, lastSaved] = await Promise.all([readCopiedPostLink(), getSetting(SETTINGS.lastSavedPost)])
+  const copiedPostUrl = copied && copied !== lastSaved ? copied : null
+
+  if (page.status === 'social') {
+    // Social site: the copied post wins, then the post open in the tab.
+    // Feeds, profiles and home pages are never filled in.
+    const tabPost = parseSocialUrl(page.url)?.isPost ? page.url : null
+    return { page, postUrl: copiedPostUrl ?? tabPost, postText: copiedPostUrl ? '' : selection, copiedPostUrl: null }
+  }
+  return { page, postUrl: null, postText: '', copiedPostUrl }
 }

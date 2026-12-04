@@ -58,6 +58,7 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
   // Set when the pasted link is a feed, profile or home page instead of a single post.
   const [notPost, setNotPost] = useState<SocialLink | null>(null)
   // The social platform open in the tab (to show how to copy a post's link there).
+  const [copiedPostUrl, setCopiedPostUrl] = useState<string | null>(null)
   const [helpPlatform, setHelpPlatform] = useState<SocialLink['platform'] | null>(null)
   const [preview, setPreview] = useState<PreviewState>({ status: 'idle' })
   const [account, setAccount] = useState('')
@@ -111,7 +112,7 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
     getSetting(SETTINGS.lastClient).then((last) => {
       if (!cancelled && last && CLIENTS.some((c) => c.id === last)) setClientId((current) => current || last)
     })
-    startCapture().then(({ page: captured, postUrl: startPostUrl, postText: startPostText }) => {
+    startCapture().then(({ page: captured, postUrl: startPostUrl, postText: startPostText, copiedPostUrl: copied }) => {
       if (cancelled) return
       setPage(captured)
       setTitle(captured.title)
@@ -121,6 +122,7 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
       setPageSuggestions(suggestTags(captured))
       const onSocial = parseSocialUrl(captured.url)
       setHelpPlatform(onSocial?.platform ?? null)
+      setCopiedPostUrl(copied)
       // Articles and other web pages open "This page"; social sites stay on "Paste a post link".
       if (!startPostUrl && (captured.status === 'full' || captured.status === 'basic' || captured.status === 'link' || captured.status === 'preview')) setMode('page')
       if (startPostUrl) {
@@ -215,6 +217,7 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
     setErrors(next)
     if (!client || !reference || Object.keys(next).length > 0) return
     void setSetting(SETTINGS.lastClient, client.id)
+    if (mode === 'post') void setSetting(SETTINGS.lastSavedPost, reference.url)
     // Phase 4: save `reference` to Supabase here. Phase 6: upload the screenshot.
     onSaved({ title: reference.title, clientName: client.name, reference: { ...reference, clientId: client.id } })
   }
@@ -236,6 +239,24 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
       <div className="popup__body">
         {mode === 'page' ? (
           <>
+            {copiedPostUrl ? (
+              <div className="popup__notice popup__copied">
+                <span>
+                  You copied a {parseSocialUrl(copiedPostUrl)?.platform} post link.
+                </span>
+                <button
+                  type="button"
+                  className="popup__link-button popup__copied-use"
+                  onClick={() => {
+                    setMode('post')
+                    applyPostUrl(copiedPostUrl)
+                    setCopiedPostUrl(null)
+                  }}
+                >
+                  Save that post instead
+                </button>
+              </div>
+            ) : null}
             {domain ? (
               <p className="popup__source" title={url}>
                 <span className="popup__favicon" aria-hidden="true" />

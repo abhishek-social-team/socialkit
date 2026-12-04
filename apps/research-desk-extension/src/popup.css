@@ -81,8 +81,13 @@ textarea.sk-input--compact { min-height: 0; padding: var(--sk-space-2) 10px; res
 
 /* Ethinos brand */
 .popup__header { background: var(--sk-brand-black); border-bottom-color: var(--sk-brand-black); color: #fff; }
-.popup__header-links a, .popup__link-button { color: rgb(255 255 255 / 0.72); }
-.popup__header-links a:hover, .popup__link-button:hover { color: #fff; }
+.popup__header-links a, .popup__header-links .popup__link-button { color: rgb(255 255 255 / 0.72); }
+.popup__header-links a:hover, .popup__header-links .popup__link-button:hover { color: #fff; }
 .popup__tabs button[aria-pressed='true'] { color: var(--sk-brand-blue); box-shadow: 0 1px 2px rgb(16 24 40 / 0.08), inset 0 -2px 0 var(--sk-brand-orange); }
 .popup__tick { background: var(--sk-teal-soft); color: var(--sk-brand-black); }
 .post-card { border-color: var(--sk-border); border-left: 3px solid var(--sk-brand-teal); }
+
+/* "You copied a post link" banner */
+.popup__copied { display: flex; justify-content: space-between; align-items: center; gap: var(--sk-space-2); background: var(--sk-teal-soft); }
+.popup__copied-use { flex: none; font-size: var(--sk-text-xs); font-weight: 600; color: var(--sk-brand-blue); cursor: pointer; border: 0; background: none; padding: 0; }
+.popup__copied-use:hover { text-decoration: underline; }

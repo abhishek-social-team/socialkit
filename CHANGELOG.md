@@ -51,4 +51,6 @@
 - Black is now the main theme colour (Ethinos black): black sidebar, popup header and buttons; blue, teal and orange stay as accents.
 - Dashboard shows the Ethinos logo (sidebar and sign-in page) and the Ethinos favicon. Committed to the public repo at the user's request.
 - Popup on a social feed: if you have just copied a single post's link, it is pasted and loaded automatically. Adds the `clipboardRead` permission (approved by the user 2026-12-04); the clipboard is read once when the popup opens on a social site, and only a social post link is used.
+- Fixed: the clipboard auto-paste rejected every link (a typo made it refuse any text containing the letter "s"). Clipboard reading now also uses a second method that works before the popup has focus.
+- Copied post links: on a social site the copied post loads automatically (it wins over the post open in the tab). On other pages "This page" opens as usual, with a "Save that post instead" banner. The post you saved last is not filled in again.
 - Fixed garbled characters (for example "Â·") in two dashboard files, caused by a Windows PowerShell text-encoding problem in an earlier change.
