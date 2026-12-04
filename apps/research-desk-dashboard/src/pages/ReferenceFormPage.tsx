@@ -92,7 +92,7 @@ export function ReferenceFormPage() {
     }))
   }
 
-  const knownTags =[...new Set(references.flatMap((r) => r.tags))].sort().slice(0, 12)
+  const knownTags = [...new Set(references.flatMap((r) => r.tags))].sort().slice(0, 12)
 
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault()

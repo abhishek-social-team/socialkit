@@ -15,6 +15,24 @@ import { supabase } from '../lib/supabase.ts'
 import { DataContext } from './DataContext.ts'
 import type { DataContextValue } from './DataContext.ts'
 
+// Supabase returns at most 1,000 rows per request, so references are loaded
+// in pages of 1,000 until everything has arrived.
+const PAGE_SIZE = 1000
+async function loadAllReferences(): Promise<{ rows: ReferenceRow[]; error: { code?: string; message?: string } | null }> {
+  const rows: ReferenceRow[] = []
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from(TABLES.references)
+      .select('*')
+      .order('created_at', { ascending: false })
+      .order('id')
+      .range(from, from + PAGE_SIZE - 1)
+    if (error) return { rows, error }
+    rows.push(...(data as ReferenceRow[]))
+    if (data.length < PAGE_SIZE) return { rows, error: null }
+  }
+}
+
 // Loads the signed-in user's clients and references from Supabase and sends
 // every change there. Row Level Security in the database makes sure only the
 // user's own rows are ever returned or changed.
@@ -30,7 +48,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
     if (!userId) return
     const [c, r] = await Promise.all([
       supabase.from(TABLES.clients).select('*').order('name'),
-      supabase.from(TABLES.references).select('*').order('created_at', { ascending: false }),
+      loadAllReferences(),
     ])
     if (c.error || r.error) {
       setError(friendlyDbError(c.error ?? r.error))
@@ -38,7 +56,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       return
     }
     setClients((c.data as ClientRow[]).map(clientFromRow))
-    setReferences((r.data as ReferenceRow[]).map(referenceFromRow))
+    setReferences(r.rows.map(referenceFromRow))
     setError(null)
     setStatus('ready')
   }, [userId])

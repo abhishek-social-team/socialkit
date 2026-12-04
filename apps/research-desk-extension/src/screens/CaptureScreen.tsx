@@ -22,7 +22,7 @@ import type { CapturedPage } from '../capture/capturePage.ts'
 import { fetchPostPreview } from '../capture/postPreview.ts'
 import { captureScreenshot } from '../capture/screenshot.ts'
 import type { ScreenshotResult } from '../capture/screenshot.ts'
-import { loadClients } from '../clients.ts'
+import { loadClients, loadRecentTags } from '../clients.ts'
 import { DASHBOARD_URL } from '../config.ts'
 import { supabase } from '../lib/supabase.ts'
 import { SETTINGS, getSetting, setSetting } from '../storage.ts'
@@ -56,7 +56,6 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
   const [url, setUrl] = useState('')
   const [selectedText, setSelectedText] = useState('')
   const [pageType, setPageType] = useState<string>(DEFAULT_REFERENCE_TYPE)
-  const [pageSuggestions, setPageSuggestions] = useState<string[]>([])
 
   // "Paste a post link" (social posts)
   const [postUrl, setPostUrl] = useState('')
@@ -78,6 +77,7 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
   // Shared by both
   const [clients, setClients] = useState<Client[] | null>(null) // null while loading
   const [clientsError, setClientsError] = useState<string | null>(null)
+  const [knownTags, setKnownTags] = useState<string[]>([])
   const [clientId, setClientId] = useState('')
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -120,6 +120,9 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
   useEffect(() => {
     let cancelled = false
     // Your clients from the database, preselecting the last one you saved to.
+    loadRecentTags().then((tags) => {
+      if (!cancelled) setKnownTags(tags)
+    })
     Promise.all([loadClients(), getSetting(SETTINGS.lastClient)]).then(([loaded, last]) => {
       if (cancelled) return
       setClients(loaded.clients)
@@ -133,7 +136,6 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
       setUrl(captured.url)
       setSelectedText(captured.selectedText)
       setPageType((current) => suggestType(captured) ?? current)
-      setPageSuggestions(suggestTags(captured))
       const onSocial = parseSocialUrl(captured.url)
       setHelpPlatform(onSocial?.platform ?? null)
       setCopiedPostUrl(copied)
@@ -172,7 +174,9 @@ export function CaptureScreen({ onSaved }: { onSaved: (saved: SavedSummary) => v
 
   const pageReadable = page.status !== 'unsupported'
   const autoTitle = link ? `${link.platform} post${account.trim() ? ` by ${account.trim()}` : ''}` : 'Saved post'
-  const postSuggestions = suggestTags({ ...EMPTY_DETAILS, url: link?.url ?? '', title: postTitle, selectedText: postText })
+  const postSuggestions = suggestTags({ ...EMPTY_DETAILS, url: link?.url ?? '', title: postTitle, selectedText: postText }, knownTags)
+  // Your own tags are preferred when they match the page.
+  const pageSuggestions = suggestTags(page, knownTags)
   const canSave = mode === 'post' ? postUrl.trim() !== '' && !notPost : pageReadable
   // A screenshot only makes sense for the page that is open in front of you:
   // the article ("This page"), or the social site where the post is on screen

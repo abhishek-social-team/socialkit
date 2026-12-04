@@ -63,3 +63,10 @@
 - Extension: real sign-in (session kept in chrome.storage.local), clients loaded from your account, Save writes to your account, "View in dashboard" opens the saved item. Built bundle checked: no remote code, only the publishable key.
 - Settings live in a git-ignored `.env` (see .env.example and docs/supabase.md). Email confirmation is off for development; switch it back on with proper email before public release.
 - Post mode: "Attach a screenshot of the post" when the popup is opened on a social site (user chose this over reading LinkedIn/Instagram pages). LinkedIn: activity-only links no longer fill Posted by with junk; lnkd.in short links recognised; on a post's own page the tab title ("Name on LinkedIn: text") fills Posted by and Post text.
+
+## 2026-12-04: Phase 5, core functionality
+- Phase 4 confirmed working end to end by the user (sign-up, extension sign-in, save, view in dashboard).
+- Most of Phase 5 (clients, references, tags, search, filters, detail view) was built in Phase 2 and now runs on Supabase. Gaps fixed:
+  - The dashboard loads references in pages of 1,000, so it no longer stops at Supabase's 1,000-row limit.
+  - Popup tag suggestions now prefer your own tags (from your 300 most recent references).
+
