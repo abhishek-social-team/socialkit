@@ -25,3 +25,4 @@
 - Shared logic in `@socialkit/shared`: data types, sample data, tag/URL helpers (non-web links such as `javascript:` are rejected), CSV export with spreadsheet-formula protection, JSON export.
 - Decision: deleting a client also deletes its references (a reference must always have a client). The confirmation dialog shows how many will be deleted.
 - Sample data is kept in the browser's localStorage until Supabase is connected (Phase 4).
+- Replaced the made-up sample clients with the agency's 10 real clients (Amazon Ads, Capgemini India, Ankit Jindal, GDAI, Kirloskar Electric, Ester Industries, Experian India, Crown Information Management, Mastek, Nasscom). Their libraries start empty; no made-up references. Storage key bumped to v2 so browsers pick up the new list.

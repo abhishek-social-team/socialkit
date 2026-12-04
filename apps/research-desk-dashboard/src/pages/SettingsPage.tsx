@@ -92,11 +92,11 @@ export function SettingsPage() {
       <section className="settings-section" aria-labelledby="preview-title">
         <h2 id="preview-title">Preview data (temporary)</h2>
         <p className="muted">
-          Until accounts are connected, the dashboard uses sample data stored in this browser. Clear it to see the first-visit screens, or reset it to
-          start again.
+          Until accounts are connected, everything is stored in this browser only. Clear it to see the first-visit screens, or reset it to go back
+          to the starting client list.
         </p>
         <div className="form-actions">
-          <Button onClick={() => setConfirm('reset')}>Reset sample data</Button>
+          <Button onClick={() => setConfirm('reset')}>Reset to starting clients</Button>
           <Button variant="danger" onClick={() => setConfirm('clear')}>
             Clear all data
           </Button>
@@ -105,11 +105,11 @@ export function SettingsPage() {
 
       <ConfirmDialog
         open={confirm !== null}
-        title={confirm === 'clear' ? 'Clear all data?' : 'Reset sample data?'}
+        title={confirm === 'clear' ? 'Clear all data?' : 'Reset to starting clients?'}
         message={
           confirm === 'clear'
             ? 'All clients and references in this browser will be removed.'
-            : 'Your changes will be replaced with the original sample clients and references.'
+            : 'All references in this browser will be removed and the client list will go back to the starting 10 clients.'
         }
         confirmLabel={confirm === 'clear' ? 'Clear all' : 'Reset'}
         onCancel={() => setConfirm(null)}

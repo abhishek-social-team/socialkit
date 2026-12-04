@@ -7,7 +7,8 @@ import type { DataContextValue } from './DataContext.ts'
 
 // Temporary: keeps the sample data in this browser (localStorage) so changes
 // survive a page refresh. Replaced by Supabase in Phase 4.
-const STORAGE_KEY = 'research-desk:preview-data:v1'
+// v2: switched to the agency's real client list (old v1 sample data is ignored).
+const STORAGE_KEY = 'research-desk:preview-data:v2'
 
 function loadData(): ResearchData {
   try {
